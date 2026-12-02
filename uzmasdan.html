@@ -3,468 +3,2447 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Uzmasdan chiz - 100 Bosqich</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Matematik Platforma</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.youtube.com/iframe_api"></script>
+
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap');
+
+        :root {
+            --bg-main: #f0f4f8;
+            --bg-card: #ffffff;
+            --bg-subtle: #e2e8f0;
+            --bg-input: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+            --accent: #6366f1;
+            --gold: #f59e0b;
+            --shadow-card: 0 6px 18px rgba(15, 23, 42, 0.06);
+        }
+
+        body.dark-mode {
+            --bg-main: #0b1120;
+            --bg-card: #1e293b;
+            --bg-subtle: #334155;
+            --bg-input: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
         body { 
-            touch-action: none; 
-            background-color: #f8fafc;
+            font-family: 'Nunito', sans-serif; 
+            background-color: var(--bg-main); 
+            margin: 0; padding: 0; color: var(--text-main); 
+            font-size: 16px; overflow-x: hidden;
+            transition: background-color 0.25s, color 0.25s;
         }
-        .canvas-container { position: relative; }
-        #gameCanvas {
-            background-color: #ffffff;
-            border-radius: 1.5rem;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-            width: 100%;
-            max-width: 360px;
-            height: auto;
-            aspect-ratio: 1 / 1;
-            touch-action: none;
-            border: 2px solid #e2e8f0;
+
+        .auth-container { 
+            max-width: 480px; margin: 20px auto; background: var(--bg-card); 
+            padding: 26px 20px; border-radius: 28px; box-shadow: var(--shadow-card); 
+            text-align: center; position: relative;
         }
-        .pop-animation { animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        @keyframes pop {
-            0% { transform: scale(0.7); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
+
+        .app-shell {
+            max-width: 480px; margin: 0 auto; min-height: 100vh;
+            background: var(--bg-main); padding-bottom: 96px; position: relative;
         }
-        .btn-gradient {
-            background: linear-gradient(135deg, #f43f5e 0%, #ec4899 100%);
-            transition: all 0.2s ease;
+
+        h1 { color: var(--text-main); font-weight: 900; font-size: 27px; margin-bottom: 18px; }
+        h2 { color: var(--text-main); font-weight: 800; font-size: 22px; margin: 14px 0 10px; }
+        h3 { color: var(--accent); font-weight: 800; font-size: 20px; margin-bottom: 14px; }
+
+        @keyframes fadeInSlide { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseGlow { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+        @keyframes popScale { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes coinSpin { 0% { transform: rotateY(0deg) scale(1); } 50% { transform: rotateY(180deg) scale(1.15); } 100% { transform: rotateY(360deg) scale(1); } }
+        @keyframes coinFall { 0% { transform: translateY(-10vh) rotate(0deg) scale(0.8); opacity: 1; } 100% { transform: translateY(105vh) rotate(720deg) scale(1.1); opacity: 0; } }
+
+        .tab-view { display: none; padding: 16px; animation: fadeInSlide 0.25s ease-out; }
+        .tab-view.active { display: block; }
+
+        /* --- TOPBAR --- */
+        .app-topbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 14px; background: var(--bg-card); position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06); border-bottom: 1px solid var(--border-color);
         }
-        .btn-gradient:hover { 
-            background: linear-gradient(135deg, #e11d48 0%, #db2777 100%); 
-            transform: translateY(-2px); 
-            box-shadow: 0 6px 15px rgba(236, 72, 153, 0.4); 
+        .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+        .grade-pill {
+            background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff;
+            padding: 6px 12px; border-radius: 20px; font-weight: 800; font-size: 14px;
         }
-        .btn-gradient:active { transform: translateY(1px); }
+
+        .icon-circle-btn {
+            width: 38px; height: 38px; border-radius: 50%; background: var(--bg-subtle);
+            color: var(--text-main); border: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; cursor: pointer; padding: 0; box-shadow: none; position: relative;
+        }
+        .notif-badge {
+            position: absolute; top: -4px; right: -4px; background: #ef4444; color: #fff;
+            font-size: 11px; font-weight: 900; min-width: 18px; height: 18px;
+            border-radius: 10px; display: none; align-items: center; justify-content: center; padding: 0 4px;
+        }
+
+        .stat-badge {
+            display: flex; align-items: center; gap: 5px; font-weight: 900; font-size: 15px;
+            color: var(--text-main); background: var(--bg-subtle); padding: 6px 12px;
+            border-radius: 20px; border: 1px solid var(--border-color);
+        }
+        .coin-pill {
+            background: linear-gradient(135deg, #fef3c7, #fde68a); color: #b45309;
+            border: 1px solid #f59e0b;
+        }
+
+        /* --- BENTO CARDS --- */
+        .top-cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+        .bento-card {
+            background: var(--bg-card); border-radius: 22px; padding: 18px; text-align: left;
+            box-shadow: var(--shadow-card); position: relative; cursor: pointer;
+            display: flex; flex-direction: column; justify-content: space-between;
+            min-height: 124px; border: 1px solid var(--border-color); transition: transform 0.15s;
+        }
+        .bento-card:active { transform: scale(0.97); }
+        .bento-icon { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 10px; }
+        .bento-title { font-weight: 900; font-size: 18px; color: var(--text-main); line-height: 1.25; }
+        .bento-arrow { position: absolute; right: 14px; bottom: 14px; width: 30px; height: 30px; border-radius: 50%; background: var(--bg-subtle); display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--text-muted); }
+
+        .league-banner {
+            background: linear-gradient(135deg, #312e81, #4f46e5, #7c3aed);
+            border-radius: 22px; padding: 20px; color: #fff; text-align: left;
+            position: relative; overflow: hidden; margin-bottom: 16px;
+            box-shadow: 0 8px 22px rgba(79, 70, 229, 0.3); cursor: pointer;
+        }
+        .league-banner h4 { margin: 0 0 4px; color: #fde047; font-size: 15px; font-weight: 800; }
+        .league-banner .big-prize { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+        .league-banner p { margin: 0; font-size: 14px; color: #e0e7ff; font-weight: 700; }
+        .league-banner .trophy-decor { position: absolute; right: 14px; bottom: -4px; font-size: 62px; opacity: 0.92; }
+
+        .quick-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+        .quick-item { background: var(--bg-card); border-radius: 20px; padding: 14px 8px; text-align: center; box-shadow: var(--shadow-card); cursor: pointer; border: 1px solid var(--border-color); }
+        .quick-circle { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 25px; }
+        .quick-label { font-weight: 800; font-size: 14px; color: var(--text-main); }
+
+        /* --- BOTTOM NAVBAR --- */
+        .bottom-navbar {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 480px; background: var(--bg-card);
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 8px 4px 12px; border-top: 1px solid var(--border-color);
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08); z-index: 200;
+        }
+        .nav-tab {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: var(--text-muted); font-size: 13px; font-weight: 800; cursor: pointer;
+            padding: 4px 6px; border-radius: 12px; background: none; border: none; box-shadow: none; width: auto;
+        }
+        .nav-tab svg { width: 25px; height: 25px; margin-bottom: 3px; fill: currentColor; transition: transform 0.2s; }
+        .nav-tab.active { color: #6366f1; }
+        .nav-tab.active svg { transform: translateY(-2px) scale(1.1); }
+
+        /* --- BUTTONS & GRIDS --- */
+        .btn-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
+        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .grid-3col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+
+        button { 
+            padding: 15px 16px; font-size: 17px; font-weight: 800; font-family: 'Nunito', sans-serif; 
+            color: white; border: none; border-radius: 16px; cursor: pointer; 
+            transition: transform 0.15s; width: 100%; box-shadow: 0 4px 0 rgba(0,0,0,0.14); 
+        }
+        button:active { transform: translateY(3px); box-shadow: none; }
+        
+        .class-btn { background: linear-gradient(135deg, #ec4899, #f43f5e); }
+        .admin-btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+        .feature-btn { background: linear-gradient(135deg, #10b981, #059669); }
+        .gift-btn { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+        .back-btn { background: var(--bg-subtle); color: var(--text-main); margin-top: 12px; box-shadow: 0 3px 0 var(--border-color); }
+        .danger-btn { background: #ef4444; font-size: 13px; padding: 7px 12px; width: auto; border-radius: 10px; box-shadow: none; }
+        .add-btn { background: #8b5cf6; margin-bottom: 12px; }
+        .refresh-btn { background: #06b6d4; font-size: 14px; padding: 8px 14px; width: auto; border-radius: 12px; box-shadow: none; }
+
+        .state-gray { background: #64748b !important; color: #fff !important; box-shadow: 0 4px 0 #475569 !important; }
+        .state-green { background: #10b981 !important; color: #fff !important; box-shadow: 0 4px 0 #059669 !important; animation: pulseGlow 2s infinite; }
+        .state-red { background: #ef4444 !important; color: #fff !important; box-shadow: 0 4px 0 #dc2626 !important; opacity: 0.92; }
+
+        .lesson-card-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 10px; border-radius: 18px; font-size: 17px; font-weight: 800; }
+        .lesson-card-btn small { font-size: 12px; font-weight: 700; opacity: 0.94; margin-top: 4px; }
+
+        /* --- WHEEL OF FORTUNE (BARABAN) --- */
+        .wheel-container {
+            position: relative; width: 280px; height: 280px; margin: 16px auto;
+        }
+        .wheel-pointer {
+            position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent;
+            border-top: 28px solid #ef4444; z-index: 10; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.3));
+        }
+        #wheel-canvas {
+            width: 280px; height: 280px; border-radius: 50%;
+            box-shadow: 0 10px 28px rgba(99, 102, 241, 0.35);
+            border: 6px solid #fbbf24;
+            transition: transform 4.5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+
+        /* --- LISTS & INPUTS --- */
+        .panel-section { display: none; margin-top: 10px; }
+        ul { list-style: none; padding: 0; text-align: left; margin: 0; }
+        li { 
+            background: var(--bg-card); padding: 14px 16px; border-radius: 16px; margin-bottom: 10px; 
+            font-size: 16px; display: flex; flex-direction: column; gap: 8px; 
+            box-shadow: var(--shadow-card); border: 1px solid var(--border-color); color: var(--text-main);
+        }
+        .li-header { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px; }
+        .li-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+
+        input[type="text"], input[type="password"], input[type="number"], input[type="datetime-local"], input[type="date"], select { 
+            padding: 12px 14px; font-size: 16px; font-family: 'Nunito', sans-serif; font-weight: 700;
+            width: 100%; margin-bottom: 10px; border: 2px solid var(--border-color); border-radius: 14px; 
+            outline: none; background-color: var(--bg-input); color: var(--text-main);
+        }
+        input:focus, select:focus { border-color: var(--accent); }
+
+        .lb-user { display: flex; align-items: center; gap: 10px; }
+        .lb-avatar {
+            width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+            background: var(--bg-subtle); display: flex; align-items: center; justify-content: center;
+            font-size: 20px; border: 2px solid #f59e0b; flex-shrink: 0; overflow: hidden;
+        }
+        .lb-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .profile-card {
+            background: var(--bg-card); border-radius: 24px; padding: 20px 16px;
+            text-align: center; box-shadow: var(--shadow-card); margin-bottom: 14px;
+            border: 1px solid var(--border-color);
+        }
+        .profile-menu-btn {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color);
+            padding: 16px 18px; border-radius: 18px; font-size: 17px; font-weight: 800;
+            margin-bottom: 10px; box-shadow: var(--shadow-card); width: 100%; text-align: left;
+        }
+        .avatar-wrapper {
+            width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 10px;
+            position: relative; border: 4px solid #f59e0b; overflow: hidden;
+            background: var(--bg-subtle); display: flex; align-items: center; justify-content: center;
+            font-size: 40px; cursor: pointer;
+        }
+        .avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-edit-badge { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; padding: 3px 0; font-weight: 800; }
+
+        .social-link-btn {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px; border-radius: 14px; text-decoration: none;
+            color: #fff; font-weight: 800; font-size: 16px; margin-bottom: 10px;
+        }
+
+        .hw-item { background: var(--bg-subtle); padding: 14px; border-radius: 16px; margin-bottom: 12px; border: 1px solid var(--border-color); text-align: left; }
+        .student-hw-item { background: var(--bg-card); padding: 16px; border-radius: 16px; margin-bottom: 12px; text-align: left; box-shadow: var(--shadow-card); border: 1px solid var(--border-color); }
+        .hw-result-item { padding: 12px; margin-bottom: 10px; border-radius: 12px; text-align: left; font-size: 16px; }
+        .hw-correct { background-color: #dcfce7; border: 1px solid #86efac; color: #166534; }
+        .hw-incorrect { background-color: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; }
+
+        .test-opt-btn {
+            background: var(--bg-subtle); color: var(--text-main); border: 2px solid var(--border-color);
+            padding: 12px 14px; border-radius: 12px; text-align: left; font-size: 16px;
+            margin-bottom: 8px; box-shadow: none; width: 100%; font-weight: 700;
+        }
+        .test-opt-btn.selected { background: #dbeafe; border-color: #2563eb; color: #1e40af; }
+
+        .score-board { font-size: 18px; margin-bottom: 14px; display: flex; justify-content: space-between; background: #fef3c7; color: #1e293b; padding: 12px 16px; border-radius: 16px; border: 1px solid #fde68a; }
+        .coin-text { color: #d97706; font-weight: 900; } 
+        .point-text { color: #2563eb; font-weight: 900; }
+        .warning-text { color: #dc2626; font-weight: 800; font-size: 16px; }
+        .timer { font-size: 24px; color: #ea580c; margin-bottom: 14px; font-weight: 900; background: #ffedd5; padding: 8px 20px; border-radius: 14px; display: inline-block; }
+        .question { font-size: 22px; margin-bottom: 18px; font-weight: 800; color: var(--text-main); background: var(--bg-card); padding: 20px 14px; border-radius: 20px; box-shadow: var(--shadow-card); border: 1px solid var(--border-color); white-space: pre-line; line-height: 1.4; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .emoji-game-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+        .emoji-cell-btn { background: var(--bg-card); border: 2px solid var(--border-color); font-size: 40px; padding: 18px 10px; border-radius: 18px; box-shadow: var(--shadow-card); }
+
+        .compare-box { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; background: var(--bg-card); padding: 18px 12px; border-radius: 20px; box-shadow: var(--shadow-card); margin-bottom: 18px; border: 1px solid var(--border-color); }
+        .compare-side { background: var(--bg-subtle); padding: 14px 8px; border-radius: 14px; font-size: 22px; font-weight: 900; color: var(--text-main); }
+        .compare-vs { font-size: 22px; font-weight: 900; color: #f59e0b; background: #fef3c7; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        .student-status { font-size: 13px; padding: 5px 10px; border-radius: 10px; color: white; cursor: pointer; font-weight: 800; }
+        .status-active { background-color: #10b981; } 
+        .status-blocked { background-color: #ef4444; }
+        .add-student-form { background: var(--bg-subtle); padding: 14px; border-radius: 18px; margin-bottom: 16px; border: 1px solid var(--border-color); }
+        .deadline-warning { color: #b91c1c; font-weight: 800; font-size: 15px; margin-bottom: 12px; background: #fee2e2; padding: 12px; border-radius: 14px; }
+        .pay-warn-banner { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; padding: 12px 16px; border-radius: 16px; margin-bottom: 14px; font-weight: 800; font-size: 15px; text-align: left; }
+
+        .target-tag { display: inline-block; background: #8b5cf6; color: white; padding: 5px 10px; border-radius: 10px; margin: 4px; font-size: 14px; font-weight: 700; }
+        .target-tag span { cursor: pointer; margin-left: 8px; font-weight: 900; }
+        .existing-uploads-box { background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 14px; padding: 12px; margin-bottom: 14px; text-align: left; max-height: 220px; overflow-y: auto; }
+
+        /* --- MODALS --- */
+        #loading-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-main); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2000; font-size: 20px; color: var(--accent); font-weight: 900; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 1500; padding: 18px; }
+        .modal-card { background: var(--bg-card); color: var(--text-main); width: 100%; max-width: 440px; border-radius: 26px; padding: 22px; max-height: 85vh; overflow-y: auto; text-align: left; animation: popScale 0.28s ease-out; position: relative; border: 1px solid var(--border-color); }
+
+        .reward-modal-card {
+            background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+            border: 4px solid #fbbf24; text-align: center; padding: 28px 20px; color: #1e293b;
+        }
+        .gold-coin-anim {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 86px; height: 86px; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 65%, #b45309);
+            border: 4px solid #fde047; color: #fff; font-size: 36px; font-weight: 900;
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.5);
+            margin-bottom: 12px; animation: coinSpin 1.6s infinite ease-in-out;
+        }
+        .reward-title { font-size: 24px; font-weight: 900; color: #b45309; margin: 5px 0 8px; }
+        .reward-amount-pill { display: inline-block; background: linear-gradient(135deg, #fbbf24, #d97706); color: #fff; font-size: 24px; font-weight: 900; padding: 8px 22px; border-radius: 30px; margin: 8px 0 14px; }
+        .reward-subtext { font-size: 16px; font-weight: 700; color: #475569; margin-bottom: 18px; line-height: 1.45; white-space: pre-line; }
+
+        .falling-coin { position: fixed; top: -50px; font-size: 30px; z-index: 2500; pointer-events: none; animation: coinFall linear forwards; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center font-sans p-4">
+<body>
 
-    <!-- Ro'yxatdan o'tish oynasi -->
-    <div id="auth-screen" class="fixed inset-0 bg-slate-900 bg-opacity-95 flex items-center justify-center z-50 transition-opacity duration-300">
-        <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-sm pop-animation">
-            <h2 class="text-3xl font-extrabold text-center text-slate-800 mb-6">Uzmasdan chiz</h2>
-            
-            <div class="space-y-4">
-                <input type="text" id="p-name" placeholder="Ismingiz" class="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-lg text-center font-semibold text-slate-700">
-                
-                <button onclick="startGame()" class="w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-4 rounded-xl shadow-lg transform transition active:scale-95 text-lg">
-                    Boshlash ➔
-                </button>
-            </div>
-            <p class="text-center text-xs text-slate-400 mt-5">Jami 100 ta bosqich</p>
+    <div id="loading-screen"><div>Platforma yuklanmoqda... ⏳</div></div>
+
+    <!-- 🪙 SOVG'A VA OLTIN TANGA ANIMATSIYA MODALI -->
+    <div id="reward-modal" class="modal-overlay" onclick="closeRewardModal()">
+        <div class="modal-card reward-modal-card" onclick="event.stopPropagation()">
+            <div id="reward-icon" class="gold-coin-anim">🪙</div>
+            <div id="reward-title" class="reward-title">Tabriklaymiz!</div>
+            <div id="reward-badge" class="reward-amount-pill">+1 🪙 Coin</div>
+            <div id="reward-desc" class="reward-subtext"></div>
+            <button class="feature-btn" onclick="closeRewardModal()">Ajoyib! 🚀</button>
         </div>
     </div>
 
-    <!-- O'yin maydoni -->
-    <div id="game-screen" class="w-full max-w-md bg-white rounded-3xl shadow-xl p-6 relative hidden pop-animation border-t-4 border-blue-500">
-        
-        <div class="bg-slate-50 rounded-xl p-4 mb-5 flex justify-between items-center border border-slate-100">
-            <div class="flex flex-col">
-                <span id="display-name" class="text-lg font-bold text-slate-800">Ism</span>
-                <span class="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-0.5 rounded w-max mt-1">O'yinchi</span>
+    <!-- 🎡 OMAD BARABANI MODALI -->
+    <div id="wheel-modal" class="modal-overlay" onclick="closeWheelModal()">
+        <div class="modal-card" onclick="event.stopPropagation()" style="text-align:center;">
+            <h2 style="margin-top:0; color:#6366f1;">🎡 Kunlik Omad Barabani</h2>
+            <p style="font-size:14px; color:var(--text-muted); margin-top:-6px;">Har kuni 1 marta aylantiring: 🪙 Coinlar yoki 🔑 6 soatlik o'yin kalitlarini yuting!</p>
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <canvas id="wheel-canvas" width="280" height="280"></canvas>
             </div>
-            <div class="text-3xl">👤</div>
+            <button id="spin-wheel-btn" class="admin-btn" onclick="spinWheel()">🎯 Aylantirish!</button>
+            <button class="back-btn" onclick="closeWheelModal()">Yopish</button>
+        </div>
+    </div>
+
+    <!-- 🔔 XABARNOMALAR MODALI -->
+    <div id="notif-modal" class="modal-overlay" onclick="closeNotifModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <h2 style="margin-top:0; text-align:center;">🔔 Yangi xabarlar</h2>
+            <ul id="notif-list"></ul>
+            <button class="back-btn" onclick="closeNotifModal()">Yopish</button>
+        </div>
+    </div>
+
+    <!-- 🖼️ RASM KO'RISH MODALI -->
+    <div id="photo-modal" class="modal-overlay" onclick="document.getElementById('photo-modal').style.display='none'">
+        <div class="modal-card" onclick="event.stopPropagation()" style="text-align:center;">
+            <h3 style="margin-top:0;">📷 Yuklangan rasm</h3>
+            <img id="photo-modal-img" src="" style="width:100%; border-radius:14px; margin-bottom:12px;">
+            <button class="back-btn" onclick="document.getElementById('photo-modal').style.display='none'">Yopish</button>
+        </div>
+    </div>
+
+    <!-- 🏆 REYTING MODALI -->
+    <div id="student-leaderboard-modal" class="modal-overlay" onclick="closeStudentLeaderboardModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <h2 style="margin-top:0; text-align:center; color:#d97706;">🏆 Chempionlar Ro'yxati</h2>
+            <ul id="leaderboard-list"></ul>
+            <button class="back-btn" onclick="closeStudentLeaderboardModal()">Yopish</button>
+        </div>
+    </div>
+
+    <!-- 📜 ADMIN: O'QUVCHI TARIXI MODALI -->
+    <div id="history-modal" class="modal-overlay" onclick="closeHistoryModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <h3 id="modal-student-name" style="margin-top:0;">O'quvchi tarixi</h3>
+            <div id="modal-student-info" style="font-size:14px; color:var(--text-muted); margin-bottom:12px; line-height:1.5;"></div>
+            <ul id="modal-history-list"></ul>
+            <button class="back-btn" onclick="closeHistoryModal()">Yopish</button>
+        </div>
+    </div>
+
+    <!-- PROFIL ICHKI MODALLARI (TARTIBLI TUGMALAR UCHUN) -->
+    <div id="prof-info-modal" class="modal-overlay" onclick="closeModalById('prof-info-modal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <h3 style="margin-top:0;">📋 Shaxsiy ma'lumotlarim</h3>
+            <input type="text" id="prof-region" placeholder="Viloyat (masalan: Toshkent sh.)">
+            <input type="text" id="prof-district" placeholder="Tuman (masalan: Uchtepa)">
+            <input type="text" id="prof-school" placeholder="Maktab (masalan: 283-maktab)">
+            <input type="text" id="prof-class-letter" placeholder="Sinf (masalan: 3-A, 4-B...)">
+            <input type="text" id="prof-father" placeholder="Otasining ismi">
+            <input type="text" id="prof-mother" placeholder="Onasining ismi">
+            <button class="feature-btn" onclick="saveStudentProfileInfo()">💾 Saqlash</button>
+            <button class="back-btn" onclick="closeModalById('prof-info-modal')">Yopish</button>
+        </div>
+    </div>
+
+    <div id="prof-bday-modal" class="modal-overlay" onclick="closeModalById('prof-bday-modal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <h3 style="margin-top:0; color:#db2777;">🎂 Tug'ilgan kunim</h3>
+            <div id="bday-current-text" style="font-size:16px; font-weight:800; margin-bottom:6px;">Sana: 01.01.2011</div>
+            <div id="bday-countdown-text" style="font-size:15px; font-weight:700; margin-bottom:10px;"></div>
+            <div style="font-size:14px; font-weight:800; background:#fce7f3; color:#831843; padding:10px; border-radius:12px; margin-bottom:12px;">
+                🎁 Tug'ilgan kuningizda ustoz tomonidan avtomatik <strong>30 $ (30 🪙)</strong> sovg'a beriladi!
+            </div>
+            <div id="bday-edit-area">
+                <input type="date" id="student-bday-input">
+                <button class="class-btn" onclick="requestBirthdayConfirm()">📩 Ustoz tasdiqlashiga yuborish</button>
+            </div>
+            <div id="bday-status-note" style="font-size:14px; font-weight:800; margin-top:8px;"></div>
+            <button class="back-btn" onclick="closeModalById('prof-bday-modal')">Yopish</button>
+        </div>
+    </div>
+
+    <div id="prof-social-modal" class="modal-overlay" onclick="closeModalById('prof-social-modal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <h3 style="margin-top:0;">📢 Obuna bo'ling va Bog'laning</h3>
+            <a href="https://t.me/Matemdarsi" target="_blank" class="social-link-btn" style="background:linear-gradient(135deg, #229ED9, #0088cc);"><span>✈️ Telegram kanal (@Matemdarsi)</span><span>❯</span></a>
+            <a href="https://t.me/Maktabdarsibot" target="_blank" class="social-link-btn" style="background:linear-gradient(135deg, #38bdf8, #0284c7);"><span>🤖 Telegram bot (@Maktabdarsibot)</span><span>❯</span></a>
+            <a href="https://youtube.com/@Matematikadarslar_i" target="_blank" class="social-link-btn" style="background:linear-gradient(135deg, #ef4444, #dc2626);"><span>▶️ YouTube (@Matematikadarslar_i)</span><span>❯</span></a>
+            <a href="tel:+998994620140" class="social-link-btn" style="background:linear-gradient(135deg, #10b981, #059669);"><span>📞 Ustoz raqami: 994620140</span><span>❯</span></a>
+            <button class="back-btn" onclick="closeModalById('prof-social-modal')">Yopish</button>
+        </div>
+    </div>
+
+    <div id="prof-history-modal" class="modal-overlay" onclick="closeModalById('prof-history-modal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <h3 style="margin-top:0;">📜 Coinlar tarixi</h3>
+            <ul id="history-list"></ul>
+            <button class="back-btn" onclick="closeModalById('prof-history-modal')">Yopish</button>
+        </div>
+    </div>
+
+    <!-- 💳 OYLIK TO'LOV QULFI OYNASI -->
+    <div class="auth-container" id="payment-lock-screen" style="display:none;">
+        <div style="font-size:60px; margin-bottom:10px;">🔒</div>
+        <h1 style="color:#dc2626; margin-top:0;">Oylik to'lovingiz yakunlandi!</h1>
+        <p id="payment-lock-msg" style="font-size:17px; font-weight:700; line-height:1.5; margin-bottom:18px;"></p>
+        
+        <div style="background:var(--bg-subtle); padding:16px; border-radius:18px; margin-bottom:16px; text-align:left;">
+            <label style="font-weight:800; font-size:15px; display:block; margin-bottom:8px;">📷 Chekni rasmga olib shu yerga yuboring:</label>
+            <input type="file" id="receipt-upload-input" accept="image/*" onchange="handleReceiptUpload(event)">
+            <div id="receipt-upload-status" style="font-size:14px; font-weight:800; color:#10b981; margin-top:6px;"></div>
         </div>
 
-        <div class="flex justify-between items-center mb-4 px-1">
-            <div class="flex flex-col">
-                <span class="text-2xl font-black text-slate-800" id="level-indicator">1-Bosqich</span>
-                <span class="text-xs text-slate-400 font-medium tracking-wide">100 Tadan</span>
+        <a href="https://t.me/Akmalmaths" target="_blank" class="social-link-btn" style="background:linear-gradient(135deg, #229ED9, #0088cc); justify-content:center;">
+            ✈️ Yoki @Akmalmaths profiliga yuborish
+        </a>
+        <button class="back-btn" onclick="logoutStudent()">Chiqish</button>
+    </div>
+
+    <!-- 1. SINF TANLASH -->
+    <div class="auth-container" id="class-selection" style="display:none;">
+        <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
+            <button class="icon-circle-btn" onclick="toggleTheme()" title="Kun/Tun rejimi">🌙</button>
+        </div>
+        <h1>🌟 Matematika Platformasi</h1>
+        <p style="color:var(--text-muted); font-weight:700; margin-bottom:20px;">Sinfingizni tanlang va bilimlar olamiga kiring!</p>
+        <div class="btn-grid">
+            <button class="class-btn" onclick="openStudentLogin('2')">🎒 2-sinf</button>
+            <button class="class-btn" onclick="openStudentLogin('3')">📚 3-sinf</button>
+            <button class="class-btn" onclick="openStudentLogin('4')">🚀 4-sinf</button>
+            <button class="class-btn" onclick="openStudentLogin('5')">🎓 5-sinf</button>
+        </div>
+        <button class="admin-btn" onclick="openAdminLogin()">⚙️ Ustoz (Admin) Paneli</button>
+    </div>
+
+    <!-- 2. ADMIN PAROL -->
+    <div class="auth-container" id="admin-login" style="display:none;">
+        <h1>🔐 Admin paroli</h1>
+        <input type="password" id="admin-password" placeholder="Parolni kiriting...">
+        <button class="admin-btn" onclick="verifyAdminPassword()">Kirish</button>
+        <button class="back-btn" onclick="goBack('class-selection')">Ortga</button>
+    </div>
+
+    <!-- 3. ADMIN PANEL -->
+    <div class="auth-container" id="admin-panel" style="display:none; max-width: 560px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <button class="refresh-btn" onclick="manualRefreshData()">🔄 Yangilash</button>
+            <button class="icon-circle-btn" onclick="toggleTheme()" title="Kun/Tun rejimi">🌙</button>
+        </div>
+        <h1 style="margin-top:0;">👑 Ustoz Paneli</h1>
+        
+        <div id="admin-menu" class="btn-grid">
+            <button class="feature-btn" onclick="showAdminSection('students-management')">👥 O'quvchilar va Parollar</button>
+            <button class="gift-btn" id="admin-payments-btn" onclick="showAdminSection('payments-panel')">💳 Oylik to'lovlar va Karta</button>
+            <button class="admin-btn" id="admin-bday-req-btn" onclick="showAdminSection('bday-requests-panel')">🎂 Tug'ilgan kun so'rovlari (0)</button>
+            <button class="feature-btn" onclick="showAdminSection('homework-upload')">📝 Uyga vazifa yuklash / jarima</button>
+            <button class="feature-btn" onclick="showAdminSection('video-upload')">🎬 Video yuklash / o'chirish</button>
+            <button class="feature-btn" onclick="showAdminSection('coin-management')">🪙 Coin berish / olish (Sinf/O'quvchi)</button>
+            <button class="feature-btn" onclick="showAdminSection('hw-status-panel')">📊 Uy vazifasi nazorati</button>
+            <button class="feature-btn" onclick="openAdminLeaderboard()">🏆 Umumiy Reyting</button>
+            <button class="back-btn" onclick="goBack('class-selection')">Chiqish</button>
+        </div>
+
+        <!-- 3.0 Oylik to'lovlar boshqaruvi -->
+        <div id="payments-panel" class="panel-section">
+            <h3>💳 Oylik to'lovlar sozlamasi</h3>
+            <div class="add-student-form" style="text-align:left;">
+                <label style="font-size:13px; font-weight:800;">Karta raqami:</label>
+                <input type="text" id="admin-card-input" placeholder="8600 **** **** ****">
+                <label style="font-size:13px; font-weight:800;">Oylik to'lov summasi (hamma uchun bir xil):</label>
+                <input type="text" id="admin-price-input" placeholder="100 000 so'm">
+                <button class="feature-btn" onclick="savePaymentSettings()">💾 Karta va Narxni saqlash</button>
             </div>
-            <button onclick="resetPath(true)" class="btn-gradient text-white text-sm font-bold py-2 px-5 rounded-full flex items-center gap-1 shadow-md">
-                🔄 Tozalash
+            <h4>📩 Chek yuborganlar va O'quvchilar to'lov holati:</h4>
+            <select id="pay-filter-grade" onchange="renderPaymentsList()">
+                <option value="all">Barcha sinflar</option>
+                <option value="2">2-sinf</option><option value="3">3-sinf</option>
+                <option value="4">4-sinf</option><option value="5">5-sinf</option>
+            </select>
+            <ul id="admin-payments-list"></ul>
+            <button class="back-btn" onclick="closeAdminSection()">Ortga</button>
+        </div>
+
+        <!-- Tug'ilgan kun so'rovlari -->
+        <div id="bday-requests-panel" class="panel-section">
+            <h3>🎂 Tug'ilgan kunni tasdiqlash</h3>
+            <ul id="bday-requests-list"></ul>
+            <button class="back-btn" onclick="closeAdminSection()">Ortga</button>
+        </div>
+
+        <!-- O'quvchilarni boshqarish -->
+        <div id="students-management" class="panel-section">
+            <h3>👥 O'quvchilarni boshqarish</h3>
+            <div class="add-student-form">
+                <input type="text" id="new-std-name" placeholder="Ism va familiya...">
+                <select id="new-std-grade">
+                    <option value="">Sinfni tanlang</option>
+                    <option value="2">2-sinf</option><option value="3">3-sinf</option>
+                    <option value="4">4-sinf</option><option value="5">5-sinf</option>
+                </select>
+                <input type="text" id="new-std-pass" placeholder="Parol (bir xil bo'lsa ham bo'ladi)...">
+                <button class="add-btn" onclick="addNewStudent()">➕ O'quvchi qo'shish (+12 dars)</button>
+            </div>
+            <ul id="admin-students-list"></ul>
+            <button class="back-btn" onclick="closeAdminSection()">Ortga</button>
+        </div>
+
+        <!-- Uyga vazifa yuklash -->
+        <div id="homework-upload" class="panel-section">
+            <h3>📝 Uyga vazifa yuklash</h3>
+            <div style="background: var(--bg-subtle); padding: 14px; border-radius: 16px; margin-bottom: 14px;">
+                <select id="hw-target-grade" onchange="renderAdminExistingUploads('homework')">
+                    <option value="">Sinfni tanlang...</option>
+                    <option value="2">2-sinf</option><option value="3">3-sinf</option>
+                    <option value="4">4-sinf</option><option value="5">5-sinf</option>
+                </select>
+                <div class="grid-2col">
+                    <select id="hw-target-month" class="dynamic-month-select" onchange="updateAdminLessonSelect('hw-target-month', 'hw-target-lesson')"></select>
+                    <select id="hw-target-lesson"></select>
+                </div>
+                <button class="add-btn" onclick="addHwTarget()">➕ Ro'yxatga qo'shish</button>
+                <div id="hw-targets-display" style="text-align: left; margin-top: 6px;"></div>
+            </div>
+
+            <div id="admin-hw-existing-wrap" style="display:none;">
+                <h4 style="margin:0 0 6px; text-align:left; font-size:14px;">📂 Oldin yuklangan vazifalar:</h4>
+                <div id="admin-hw-existing-list" class="existing-uploads-box"></div>
+            </div>
+
+            <div class="grid-2col" style="text-align:left;">
+                <div>
+                    <label style="font-size:13px; font-weight:800;">⏳ Muddat (Deadline):</label>
+                    <input type="datetime-local" id="hw-deadline">
+                </div>
+                <div>
+                    <label style="font-size:13px; font-weight:800;">⚠️ Bajarmasa jarima:</label>
+                    <select id="hw-penalty">
+                        <option value="0">Jarima yo'q (0 🪙)</option>
+                        <option value="1">1 Coin jarima (-1 🪙)</option>
+                        <option value="2">2 Coin jarima (-2 🪙)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="hw-questions-container"></div>
+            <button class="add-btn" onclick="addHwQuestionField()">➕ Yana savol qo'shish</button>
+            <button class="feature-btn" onclick="uploadHomework()">✅ Barchasiga yuklash</button>
+            <button class="back-btn" onclick="closeAdminSection()">Ortga</button>
+        </div>
+
+        <!-- Video yuklash -->
+        <div id="video-upload" class="panel-section">
+            <h3>🎬 Video dars yuklash</h3>
+            <div style="background: var(--bg-subtle); padding: 14px; border-radius: 16px; margin-bottom: 14px;">
+                <select id="vid-target-grade" onchange="renderAdminExistingUploads('video')">
+                    <option value="">Sinfni tanlang...</option>
+                    <option value="2">2-sinf</option><option value="3">3-sinf</option>
+                    <option value="4">4-sinf</option><option value="5">5-sinf</option>
+                </select>
+                <div class="grid-2col">
+                    <select id="vid-target-month" class="dynamic-month-select" onchange="updateAdminLessonSelect('vid-target-month', 'vid-target-lesson')"></select>
+                    <select id="vid-target-lesson"></select>
+                </div>
+                <button class="add-btn" onclick="addVidTarget()">➕ Ro'yxatga qo'shish</button>
+                <div id="vid-targets-display" style="text-align: left; margin-top: 6px;"></div>
+            </div>
+
+            <div id="admin-vid-existing-wrap" style="display:none;">
+                <h4 style="margin:0 0 6px; text-align:left; font-size:14px;">📂 Oldin yuklangan videolar:</h4>
+                <div id="admin-vid-existing-list" class="existing-uploads-box"></div>
+            </div>
+
+            <input type="text" id="vid-link" placeholder="YouTube video havolasi...">
+            <button class="feature-btn" onclick="uploadVideo()">✅ Videoni yuklash</button>
+            <button class="back-btn" onclick="closeAdminSection()">Ortga</button>
+        </div>
+
+        <!-- Coin boshqaruvi (Sinf yoki O'quvchi) -->
+        <div id="coin-management" class="panel-section">
+            <h3>🪙 Coin berish / olish</h3>
+            <select id="coin-grade-select" onchange="loadStudentsForCoinAdmin()">
+                <option value="">Sinfni tanlang</option>
+                <option value="2">2-sinf</option><option value="3">3-sinf</option>
+                <option value="4">4-sinf</option><option value="5">5-sinf</option>
+            </select>
+            <select id="coin-student-select">
+                <option value="">O'quvchini yoki Butun sinfni tanlang</option>
+            </select>
+            <select id="coin-action-select">
+                <option value="give">➕ Coin berish</option> 
+                <option value="take">➖ Coin olib tashlash</option>
+            </select>
+            <input type="number" id="coin-amount" placeholder="Coin miqdori...">
+            <input type="text" id="coin-reason" placeholder="Sababi...">
+            <button class="feature-btn" onclick="manageCoins()">Bajarish</button>
+            <button class="back-btn" onclick="closeAdminSection()">Ortga</button>
+        </div>
+
+        <!-- Uy vazifasi nazorati -->
+        <div id="hw-status-panel" class="panel-section">
+            <h3>📊 Uy vazifasini tekshirish</h3>
+            <select id="status-grade-select">
+                <option value="">Sinfni tanlang</option>
+                <option value="2">2-sinf</option><option value="3">3-sinf</option>
+                <option value="4">4-sinf</option><option value="5">5-sinf</option>
+            </select>
+            <div class="grid-2col">
+                <select id="status-month-select" class="dynamic-month-select" onchange="updateAdminLessonSelect('status-month-select', 'status-lesson-select')"></select>
+                <select id="status-lesson-select"></select>
+            </div>
+            <button class="add-btn" onclick="checkHwStatus()">🔍 Natijalarni ko'rish</button>
+            <ul id="hw-status-list"></ul>
+            <button class="back-btn" onclick="closeAdminSection()">Ortga</button>
+        </div>
+    </div>
+
+    <!-- 4. ADMIN REYTING -->
+    <div class="auth-container" id="admin-leaderboard-panel" style="display:none; max-width: 550px;">
+        <h1>🏆 Umumiy Reyting</h1>
+        <ul id="admin-leaderboard-list"></ul>
+        <button class="back-btn" onclick="switchToView('admin-panel')">Ortga</button>
+    </div>
+
+    <!-- 5. O'QUVCHI KIRISH -->
+    <div class="auth-container" id="student-selection" style="display:none;">
+        <h1>Ismingizni tanlang</h1>
+        <ul id="students-list"></ul>
+        <button class="back-btn" onclick="goBack('class-selection')">Ortga</button>
+    </div>
+
+    <div class="auth-container" id="student-login" style="display:none;">
+        <h1>🔑 Parolni kiriting</h1>
+        <input type="password" id="student-password" placeholder="Parolingiz...">
+        <button class="feature-btn" onclick="verifyStudentPassword()">Kirish</button>
+        <button class="back-btn" onclick="goBack('student-selection')">Ortga</button>
+    </div>
+
+    <!-- 6. O'QUVCHI ILOVASI -->
+    <div class="app-shell" id="student-panel" style="display:none;">
+        
+        <div class="app-topbar">
+            <div class="topbar-left">
+                <div class="grade-pill">🎓 <span id="top-grade-label">4-sinf</span></div>
+                <button class="icon-circle-btn" onclick="toggleTheme()" id="theme-toggle-btn" title="Kun/Tun">🌙</button>
+                <button class="icon-circle-btn" onclick="openNotifModal()" title="Xabarlar">
+                    🔔 <span id="notif-badge-count" class="notif-badge">0</span>
+                </button>
+            </div>
+            <div class="topbar-right">
+                <div class="stat-badge" title="Ballar">🎯 <span id="top-points">0</span></div>
+                <div class="stat-badge coin-pill" title="Coinlar">🪙 <span id="student-coins">0</span></div>
+            </div>
+        </div>
+
+        <!-- TAB 1: ASOSIY -->
+        <div id="tab-asosiy" class="tab-view active">
+            <h2 id="welcome-msg" style="margin-top: 4px; margin-bottom: 14px;">Salom! 👋</h2>
+
+            <!-- To'lov yaqinlashgani haqida eslatma -->
+            <div id="payment-warning-banner" class="pay-warn-banner" style="display:none;"></div>
+
+            <!-- Yangi dars xabari -->
+            <div id="home-notif-banner" style="display:none; background:linear-gradient(135deg, #0ea5e9, #2563eb); color:#fff; padding:12px 16px; border-radius:16px; margin-bottom:14px; cursor:pointer; font-weight:800; font-size:15px; text-align:left;" onclick="openNotifModal()">
+                🔔 <span id="home-notif-text">Yangi dars yuklandi!</span>
+            </div>
+
+            <div class="top-cards-grid">
+                <div class="bento-card" onclick="switchBottomTab('organish')">
+                    <div class="bento-icon" style="background:#ede9fe; color:#7c3aed;">🎬</div>
+                    <div class="bento-title">Videolar</div>
+                    <div class="bento-arrow">❯</div>
+                </div>
+                <div class="bento-card" onclick="switchBottomTab('missiya')">
+                    <div class="bento-icon" style="background:#fef3c7; color:#d97706;">📝</div>
+                    <div class="bento-title">Uyga<br>vazifalar</div>
+                    <div class="bento-arrow">❯</div>
+                </div>
+            </div>
+
+            <div class="league-banner" onclick="openStudentLeaderboardModal()">
+                <h4>🏆 Maktab Ligasi</h4>
+                <div class="big-prize">Chempionlar Reytingi</div>
+                <p>Barcha o'quvchilar orasida o'z o'rningizni ko'ring ❯</p>
+                <div class="trophy-decor">🏆</div>
+            </div>
+
+            <!-- OMAD BARABANI KARTOCHKASI (Kunlik coin o'rniga) -->
+            <div class="bento-card" style="min-height: auto; margin-bottom: 18px; background: linear-gradient(135deg, #eef2ff, #e0e7ff); border: 2px solid #818cf8;" onclick="openWheelModal()">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-weight:900; font-size:18px; color:#3730a3;">🎡 Kunlik Omad Barabani</div>
+                        <div id="wheel-status-text" style="font-size:14px; font-weight:700; color:#4338ca; margin-top:4px;">Aylantiring: 🪙 Coin yoki 🔑 O'yin kaliti yuting!</div>
+                    </div>
+                    <div style="font-size:40px;">🎡</div>
+                </div>
+            </div>
+
+            <h2 style="margin:0 0 10px; font-size:19px;">Qo'shimcha bo'limlar</h2>
+            <div class="quick-grid-3">
+                <div class="quick-item" onclick="switchBottomTab('oyinlar')">
+                    <div class="quick-circle" style="background:#fce7f3; color:#db2777;">🎮</div>
+                    <div class="quick-label">O'yinlar</div>
+                </div>
+                <div class="quick-item" onclick="openStudentLeaderboardModal()">
+                    <div class="quick-circle" style="background:#e0f2fe; color:#0284c7;">🥇</div>
+                    <div class="quick-label">Reyting</div>
+                </div>
+                <div class="quick-item" onclick="openModalById('prof-history-modal')">
+                    <div class="quick-circle" style="background:#fef3c7; color:#d97706;">📜</div>
+                    <div class="quick-label">Coin tarixi</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: VAZIFA (UYGA VAZIFALAR) -->
+        <div id="tab-missiya" class="tab-view">
+            <div id="hw-months-box">
+                <h3 style="margin-top:0; color:#d97706;">📝 Uyga vazifalar — Oyni tanlang</h3>
+                <div id="hw-months-grid" class="grid-2col"></div>
+            </div>
+            <div id="hw-lessons-box" style="display:none;">
+                <h3 id="hw-lessons-title" style="margin-top:0; color:#d97706;">1-oy vazifalari</h3>
+                <div id="hw-lessons-grid" class="grid-2col"></div>
+                <button class="back-btn" onclick="showHwMonthsView()">⬅️ Oylarga qaytish</button>
+            </div>
+            <div id="homework-work-box" style="display:none;">
+                <h3 id="hw-current-title" style="color:#d97706;">📝 Uyga vazifa</h3>
+                <div id="homework-questions-area"></div>
+                <div id="student-hw-photo-box" style="display:none; background:var(--bg-card); padding:14px; border-radius:16px; margin-bottom:14px; border:1px dashed #3b82f6; text-align:left;">
+                    <label style="font-weight:800; font-size:14px; display:block; margin-bottom:8px;">📷 Daftaringiz rasmini biriktirish (ixtiyoriy):</label>
+                    <input type="file" id="student-hw-photo-input" accept="image/*" onchange="handleStudentHwPhoto(event)">
+                    <img id="student-hw-photo-preview" src="" style="display:none; width:100%; border-radius:12px; margin-top:8px;">
+                </div>
+                <button class="feature-btn" id="submit-hw-btn" style="display:none;" onclick="submitHomework()">✅ Javoblarni jo'natish</button>
+                <button class="back-btn" onclick="openHwMonthLessons(selectedHwMonth)">⬅️ Darslarga qaytish</button>
+            </div>
+        </div>
+
+        <!-- TAB 3: VIDEOLAR -->
+        <div id="tab-organish" class="tab-view">
+            <div id="vid-months-box">
+                <h3 style="margin-top:0; color:#7c3aed;">🎬 Videolar — Oyni tanlang</h3>
+                <div id="vid-months-grid" class="grid-2col"></div>
+            </div>
+            <div id="vid-lessons-box" style="display:none;">
+                <h3 id="vid-lessons-title" style="margin-top:0; color:#7c3aed;">1-oy videolari</h3>
+                <div id="vid-lessons-grid" class="grid-2col"></div>
+                <button class="back-btn" onclick="showVidMonthsView()">⬅️ Oylarga qaytish</button>
+            </div>
+            <div id="video-work-box" style="display:none;">
+                <h3 id="video-current-title" style="color:#7c3aed;">🎬 Video dars</h3>
+                <div style="background:#dcfce7; color:#166534; padding:10px 14px; border-radius:14px; font-size:14px; font-weight:800; margin-bottom:12px;">
+                    🎁 Videoni ko'rganingiz uchun +10 ball, oxirigacha tomosha qilsangiz +1 🪙 Coin beriladi!
+                </div>
+                <div id="video-embed-container" style="border-radius:18px; overflow:hidden;"></div>
+                <button class="back-btn" onclick="openVidMonthLessons(selectedVidMonth)">⬅️ Darslarga qaytish</button>
+            </div>
+        </div>
+
+        <!-- TAB 4: O'YINLAR (HAFTALIK JADVAL + 06:00-23:00 + KALITLAR) -->
+        <div id="tab-oyinlar" class="tab-view">
+            <div id="games-hub">
+                <h2 style="margin-top:0;">🎮 Qiziqarli O'yinlar</h2>
+
+                <div class="profile-card" style="background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 2px solid #93c5fd; padding: 16px; margin-bottom: 16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <div style="text-align:left;">
+                            <div style="font-size:12px; font-weight:800; color:#1e40af;">SIZNING O'YIN BALLARINGIZ</div>
+                            <div style="font-size:24px; font-weight:900; color:#1d4ed8;">🎯 <span id="hub-points-display">0</span> ball</div>
+                        </div>
+                        <div style="background:#fff; padding:8px 12px; border-radius:14px; font-weight:900; color:#d97706; font-size:14px;">100 ball = 1 🪙</div>
+                    </div>
+                    <button class="gift-btn" onclick="exchangePointsToCoins()" style="padding:12px; font-size:16px;">🔄 100 ballni 1 Coinga almashtirish</button>
+                </div>
+
+                <!-- 1-O'YIN -->
+                <div class="profile-card" style="text-align:left; display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div style="font-size:34px; background:#dcfce7; width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center;">🧮</div>
+                        <div>
+                            <h3 style="margin:0; color:var(--text-main); font-size:18px;">1. Misol va Masalalar</h3>
+                            <div style="font-size:13px; color:var(--text-muted); font-weight:700;">Dushanba va Payshanba (06:00 - 23:00)</div>
+                        </div>
+                    </div>
+                    <button id="btn-play-game-1" class="feature-btn" onclick="checkAndStartGame(1)">▶️ O'ynash</button>
+                </div>
+
+                <!-- 2-O'YIN -->
+                <div class="profile-card" style="text-align:left; display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div style="font-size:34px; background:#fef3c7; width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center;">⚖️</div>
+                        <div>
+                            <h3 style="margin:0; color:var(--text-main); font-size:18px;">2. Taqqoslash Dueli ( &gt; = &lt; )</h3>
+                            <div style="font-size:13px; color:var(--text-muted); font-weight:700;">Seshanba va Juma (06:00 - 23:00)</div>
+                        </div>
+                    </div>
+                    <button id="btn-play-game-2" class="admin-btn" onclick="checkAndStartGame(2)">▶️ O'ynash</button>
+                </div>
+
+                <!-- 3-O'YIN -->
+                <div class="profile-card" style="text-align:left; display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div style="font-size:34px; background:#fce7f3; width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center;">🔍</div>
+                        <div>
+                            <h3 style="margin:0; color:var(--text-main); font-size:18px;">3. Farqli Emojini Top!</h3>
+                            <div style="font-size:13px; color:var(--text-muted); font-weight:700;">Chorshanba va Shanba (06:00 - 23:00)</div>
+                        </div>
+                    </div>
+                    <button id="btn-play-game-3" class="class-btn" onclick="checkAndStartGame(3)">▶️ O'ynash</button>
+                </div>
+            </div>
+
+            <!-- 1-O'YIN -->
+            <div id="math-game-1-play" style="display:none;">
+                <div class="score-board"><span class="warning-text">⚡ Xatosiz rejim!</span><span class="point-text">🎯 Ball: <span id="game1-score">0</span> / 100</span></div>
+                <div class="timer">⏳ <span id="game1-timer">25</span> s</div>
+                <div class="question" id="game1-question"></div>
+                <div class="options-grid" id="game1-options"></div>
+            </div>
+
+            <!-- 2-O'YIN -->
+            <div id="math-game-2-play" style="display:none;">
+                <div class="score-board"><span class="warning-text">⚖️ Taqqoslash!</span><span class="point-text">🎯 Ball: <span id="game2-score">0</span> / 100</span></div>
+                <div class="timer">⏳ <span id="game2-timer">25</span> s</div>
+                <div class="compare-box">
+                    <div id="comp-left" class="compare-side"></div>
+                    <div class="compare-vs">?</div>
+                    <div id="comp-right" class="compare-side"></div>
+                </div>
+                <div class="grid-3col">
+                    <button class="feature-btn" style="font-size:28px;" onclick="checkGame2Answer('>')">&gt;</button>
+                    <button class="gift-btn" style="font-size:28px;" onclick="checkGame2Answer('=')">=</button>
+                    <button class="class-btn" style="font-size:28px;" onclick="checkGame2Answer('<')">&lt;</button>
+                </div>
+            </div>
+
+            <!-- 3-O'YIN -->
+            <div id="math-game-3-play" style="display:none;">
+                <div class="score-board"><span class="warning-text">🔍 Diqqat!</span><span class="point-text">🎯 Ball: <span id="game3-score">0</span> / 100</span></div>
+                <div class="timer">⏳ <span id="game3-timer">15</span> s</div>
+                <div id="emoji-game-grid" class="emoji-game-grid"></div>
+            </div>
+        </div>
+
+        <!-- TAB 5: TARTIBLI PROFIL -->
+        <div id="tab-profil" class="tab-view">
+            <div class="profile-card">
+                <input type="file" id="avatar-upload-input" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+                <div class="avatar-wrapper" onclick="document.getElementById('avatar-upload-input').click()">
+                    <img id="profile-avatar-img" src="" style="display:none;" alt="Avatar">
+                    <span id="profile-avatar-placeholder">👦</span>
+                    <div class="avatar-edit-badge">📷 Rasm</div>
+                </div>
+                <h2 id="profile-name" style="margin:6px 0 2px;">O'quvchi Ismi</h2>
+                <div id="profile-grade" style="color:var(--text-muted); font-weight:700; font-size:15px; margin-bottom:14px;">4-sinf o'quvchisi</div>
+
+                <div class="grid-2col" style="margin-bottom:10px;">
+                    <div style="background:#fef3c7; padding:12px; border-radius:16px;">
+                        <div style="font-size:13px; color:#92400e; font-weight:800;">Jami Coinlar</div>
+                        <div style="font-size:23px; font-weight:900; color:#d97706;">🪙 <span id="profile-coins">0</span></div>
+                    </div>
+                    <div style="background:#dbeafe; padding:12px; border-radius:16px;">
+                        <div style="font-size:13px; color:#1e40af; font-weight:800;">O'yin Ballari</div>
+                        <div style="font-size:23px; font-weight:900; color:#2563eb;">🎯 <span id="profile-points">0</span></div>
+                    </div>
+                </div>
+
+                <!-- Lotin / Кирилл tanlovi -->
+                <div class="grid-2col" style="margin-bottom:8px;">
+                    <button id="btn-script-lat" onclick="setScriptMode('lat')" style="padding:10px; font-size:14px; background:#6366f1;">🇺🇿 Lotin</button>
+                    <button id="btn-script-cyr" onclick="setScriptMode('cyr')" style="padding:10px; font-size:14px; background:#94a3b8;">🇺🇿 Кирилл</button>
+                </div>
+                <button class="refresh-btn" onclick="manualRefreshData()" style="width:100%;">🔄 Ma'lumotlarni yangilash</button>
+            </div>
+
+            <!-- Tartibli tugmalar -->
+            <button class="profile-menu-btn" onclick="openModalById('prof-info-modal')"><span>📋 Shaxsiy ma'lumotlar</span><span>❯</span></button>
+            <button class="profile-menu-btn" onclick="openModalById('prof-bday-modal')"><span>🎂 Tug'ilgan kunim</span><span>❯</span></button>
+            <button class="profile-menu-btn" onclick="openModalById('prof-history-modal')"><span>📜 Coinlar tarixi</span><span>❯</span></button>
+            <button class="profile-menu-btn" onclick="openModalById('prof-social-modal')"><span>📢 Obuna bo'lish va Bog'lanish</span><span>❯</span></button>
+
+            <button class="back-btn" onclick="logoutStudent()" style="margin-top:16px; background:#fee2e2; color:#b91c1c; box-shadow:none;">🚪 Profildan chiqish</button>
+        </div>
+
+        <!-- PASTKI NAVIGATSIYA: ASOSIY | VAZIFA | VIDEOLAR | O'YINLAR | PROFIL -->
+        <div class="bottom-navbar">
+            <button class="nav-tab active" data-tab="asosiy" onclick="switchBottomTab('asosiy')">
+                <svg viewBox="0 0 24 24"><path d="M12 3L4 9v12h5v-7h6v7h5V9z"/></svg>
+                <span>Asosiy</span>
+            </button>
+            <button class="nav-tab" data-tab="missiya" onclick="switchBottomTab('missiya')">
+                <svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                <span>Vazifa</span>
+            </button>
+            <button class="nav-tab" data-tab="organish" onclick="switchBottomTab('organish')">
+                <svg viewBox="0 0 24 24"><path d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                <span>Videolar</span>
+            </button>
+            <button class="nav-tab" data-tab="oyinlar" onclick="switchBottomTab('oyinlar')">
+                <svg viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg>
+                <span>O'yinlar</span>
+            </button>
+            <button class="nav-tab" data-tab="profil" onclick="switchBottomTab('profil')">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                <span>Profil</span>
             </button>
         </div>
 
-        <div class="canvas-container flex justify-center mb-6">
-            <canvas id="gameCanvas" width="400" height="400"></canvas>
-            <div id="win-message" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-white bg-opacity-95 rounded-2xl z-10"></div>
-        </div>
-
-        <div class="text-center border-t border-slate-100 pt-5">
-            <p class="text-sm text-slate-600 font-bold tracking-wide mb-3">O'yin tuzuvchi: Akmaljon Jo'raqo'ziyev</p>
-            <div class="flex justify-center gap-4">
-                <a href="https://t.me/Matemdarsi" target="_blank" class="text-sm text-blue-600 hover:text-blue-700 font-bold bg-blue-50 px-4 py-2 rounded-xl transition-colors">@Matemdarsi</a>
-                <a href="https://t.me/Akmalmaths" target="_blank" class="text-sm text-blue-600 hover:text-blue-700 font-bold bg-blue-50 px-4 py-2 rounded-xl transition-colors">@Akmalmaths</a>
-            </div>
-        </div>
     </div>
 
     <script>
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        
-        function playSound(type) {
-            if(audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
+        // --- 1. FIREBASE ULASH ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyAkEt0HxuL62v832nMpH8D36bR28FU7dhk",
+            authDomain: "maktab-darslari.firebaseapp.com",
+            databaseURL: "https://maktab-darslari-default-rtdb.firebaseio.com",
+            projectId: "maktab-darslari",
+            storageBucket: "maktab-darslari.firebasestorage.app",
+            messagingSenderId: "375361700394",
+            appId: "1:375361700394:web:c7b74f29fb302e7743f953",
+            measurementId: "G-8S1HF14QEH"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const ALL_GRADES = ["2", "3", "4", "5"];
 
-            if (type === 'draw') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.1);
-                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
-            } else if (type === 'win') {
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
-                osc.frequency.setValueAtTime(554, audioCtx.currentTime + 0.1);
-                osc.frequency.setValueAtTime(659, audioCtx.currentTime + 0.2);
-                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
-            } else if (type === 'error') {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
-                osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.15);
-                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.15);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+        // --- LOTIN / KIRILL TRANSLITERATOR ---
+        let currentScript = localStorage.getItem('scriptMode') || 'lat';
+        function latToCyr(str) {
+            if (!str) return str;
+            let s = str;
+            const pairs = [
+                ["O'","Ў"],["o'","ў"],["G'","Ғ"],["g'","ғ"],["O‘","Ў"],["o‘","ў"],["G‘","Ғ"],["g‘","ғ"],
+                ["Sh","Ш"],["SH","Ш"],["sh","ш"],["Ch","Ч"],["CH","Ч"],["ch","ч"],
+                ["Ya","Я"],["YA","Я"],["ya","я"],["Yo","Ё"],["YO","Ё"],["yo","ё"],
+                ["Yu","Ю"],["YU","Ю"],["yu","ю"],["Ye","Е"],["YE","Е"],["ye","е"],
+                ["Ts","Ц"],["ts","ц"],["A","А"],["a","а"],["B","Б"],["b","б"],["D","Д"],["d","д"],
+                ["E","Е"],["e","е"],["F","Ф"],["f","ф"],["G","Г"],["g","г"],["H","Ҳ"],["h","ҳ"],
+                ["I","И"],["i","и"],["J","Ж"],["j","ж"],["K","К"],["k","к"],["L","Л"],["l","л"],
+                ["M","М"],["m","м"],["N","Н"],["n","н"],["O","О"],["o","о"],["P","П"],["p","п"],
+                ["Q","Қ"],["q","қ"],["R","Р"],["r","р"],["S","С"],["s","с"],["T","Т"],["t","т"],
+                ["U","У"],["u","у"],["V","В"],["v","в"],["X","Х"],["x","х"],["Y","Й"],["y","й"],
+                ["Z","З"],["z","з"],["'","ъ"]
+            ];
+            pairs.forEach(([l, c]) => { s = s.split(l).join(c); });
+            return s;
+        }
+
+        function applyScriptToDOM() {
+            const latBtn = document.getElementById('btn-script-lat');
+            const cyrBtn = document.getElementById('btn-script-cyr');
+            if (latBtn && cyrBtn) {
+                latBtn.style.background = currentScript === 'lat' ? '#6366f1' : '#94a3b8';
+                cyrBtn.style.background = currentScript === 'cyr' ? '#6366f1' : '#94a3b8';
+            }
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+            let node;
+            while (node = walker.nextNode()) {
+                const pTag = node.parentNode ? node.parentNode.tagName : '';
+                if (['SCRIPT', 'STYLE', 'INPUT', 'TEXTAREA'].includes(pTag)) continue;
+                if (!node._origText) node._origText = node.nodeValue;
+                node.nodeValue = currentScript === 'cyr' ? latToCyr(node._origText) : node._origText;
             }
         }
 
-        function startGame() {
-            const name = document.getElementById('p-name').value.trim();
-
-            if (!name) {
-                alert("Iltimos, ismingizni kiriting!");
-                return;
-            }
-
-            document.getElementById('display-name').textContent = name;
-            
-            if(audioCtx.state === 'suspended') audioCtx.resume();
-            playSound('win');
-            
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('game-screen').classList.remove('hidden');
-            initLevel();
+        function setScriptMode(mode) {
+            currentScript = mode;
+            localStorage.setItem('scriptMode', mode);
+            if (mode === 'lat') location.reload();
+            else applyScriptToDOM();
         }
 
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const winMessage = document.getElementById('win-message');
-        const levelIndicator = document.getElementById('level-indicator');
-
-        // Ustoz-Pro kitobidan aniq ko'chirilgan 1-100 gacha bosqichlar (4-bosqich original holiga qaytarildi)
-        const levelsData = [
-            "100,100 300,100 300,300 100,300|0,1 1,2 2,3 3,0", // 1
-            "200,60 340,160 280,320 120,320 60,160|0,2 2,4 4,1 1,3 3,0", // 2
-            "200,80 100,180 300,180 100,320 300,320|0,1 0,2 1,2 1,3 2,4 3,4", // 3
-            "100,100 200,100 300,100 100,300 200,300 300,300|0,1 0,3 0,5 1,4 2,3 2,5 4,5", // 4 - 6 ta nuqtali xuddi kitobdagidek to'g'rilandi
-            "200,60 100,160 300,160 100,300 300,300|0,1 0,2 1,2 1,3 2,4 3,4 1,4 2,3", // 5
-            "100,100 300,100 200,200 100,300 300,300|0,1 1,2 2,0 0,3 3,4 4,1 1,3 0,4", // 6
-            "100,100 300,100 250,200 300,300 100,300 150,200|0,1 1,2 2,3 3,4 4,5 5,0 0,2 1,5 3,5 4,2", // 7
-            "200,60 200,340 80,200 320,200 140,200 260,200|0,2 0,3 1,2 1,3 0,4 4,5 5,1 2,4 3,4 2,5 3,5", // 8
-            "200,60 100,200 300,200 200,340 200,200|0,1 1,2 2,0 1,3 3,2 0,4 1,4 2,4 3,4", // 9
-            "200,60 100,300 300,300 150,240 250,240|0,1 0,2 1,2 1,3 3,4 4,2 0,3 0,4", // 10
-            "100,160 200,60 300,160 300,260 200,200 100,260 200,340|0,1 1,2 2,3 3,4 4,5 5,0 0,4 2,4 3,6 5,6 6,4", // 11
-            "200,100 300,100 300,200 200,300 100,300 100,200|0,1 1,2 2,3 3,4 4,5 5,0 1,3 0,2 1,5 0,4", // 12
-            "100,100 300,100 100,200 300,200 100,300 300,300|0,1 1,2 2,0 2,3 3,4 4,2 4,5 5,3 1,5 0,5", // 13
-            "100,100 300,100 250,200 300,300 100,300 150,200 200,100|0,1 1,2 2,3 3,4 4,5 5,0 0,2 1,5 3,5 4,2 6,2 6,5", // 14
-            "100,100 300,100 300,240 200,320 100,240 200,150|0,1 1,2 2,3 3,4 4,0 0,5 1,5 2,5 4,5", // 15
-            "200,60 150,200 250,200 100,300 200,250 300,300 200,150|0,1 0,2 1,3 3,4 4,5 5,2 1,2 3,5 1,4 2,4 0,6 6,4", // 16
-            "150,100 250,100 320,180 250,280 150,280 80,180 200,190|0,1 1,2 2,3 3,4 4,5 5,0 0,2 1,3 2,4 3,5 4,0 5,1 0,6 1,6 2,6 3,6 4,6 5,6", // 17
-            "100,100 300,100 300,260 200,340 100,260 200,180 150,140 250,140|0,1 1,2 2,3 3,4 4,0 0,5 1,5 2,5 4,5 0,6 1,7 6,7 5,6 5,7", // 18
-            "100,100 300,100 300,300 100,300 200,160 200,240|0,1 1,2 2,3 3,0 0,4 1,4 2,5 3,5 4,5 0,5 1,5 2,4 3,4", // 19
-            "200,100 100,200 200,200 300,200 100,300 300,300|0,1 0,3 1,2 2,3 1,4 3,5 4,5 0,2 2,4 2,5", // 20
-            "120,120 280,120 280,280 120,280 200,200 200,60 200,340|0,1 1,2 2,3 3,0 0,4 1,4 2,4 3,4 5,0 5,1 6,2 6,3", // 21
-            "200,80 300,140 300,260 200,320 100,260 100,140|0,1 1,2 2,3 3,4 4,5 5,0 0,2 1,3 2,4 3,5 4,0 5,1", // 22
-            "100,160 300,160 300,260 100,260 200,100 200,320|0,1 1,2 2,3 3,0 0,4 1,4 2,5 3,5 4,2 4,3 5,0 5,1", // 23
-            "200,60 140,140 260,140 100,260 300,260 200,340 200,200|0,1 0,2 1,2 1,3 2,4 3,5 4,5 3,4 1,4 2,3 3,6 4,6 5,6", // 24
-            "200,80 120,200 280,200 120,300 280,300 200,160|0,1 0,2 1,3 2,4 3,4 1,4 2,3 1,5 2,5 5,3 5,4", // 25
-            "100,100 300,100 300,300 100,300 200,200|0,1 1,2 2,3 3,0 0,4 1,4 2,4 3,4", // 26
-            "200,80 120,200 280,200 200,320|0,1 0,2 1,2 1,3 2,3 0,3", // 27
-            "100,100 300,100 100,200 300,200 200,150 200,250 100,300 300,300|0,1 2,3 4,5 6,7 0,4 1,4 2,4 3,4 2,5 3,5 6,5 7,5", // 28
-            "200,80 120,160 280,160 120,240 280,240 200,320 200,200|0,1 0,2 1,3 2,4 3,5 4,5 1,4 2,3 1,6 2,6 3,6 4,6 0,6 5,6", // 29
-            "150,100 250,100 100,200 300,200 150,300 250,300 200,200|0,1 0,2 1,3 2,4 3,5 4,5 2,3 0,6 1,6 2,6 3,6 4,6 5,6", // 30
-            "200,60 100,160 300,160 200,260 100,360 300,360|0,1 0,2 1,2 1,3 2,3 3,4 3,5 4,5", // 31
-            "200,60 120,140 280,140 120,240 280,240 200,320|0,1 0,2 1,2 1,3 2,4 3,4 3,5 4,5 1,4 2,3", // 32
-            "100,240 300,240 300,100 100,100 200,170 200,340|0,1 1,2 2,3 3,0 0,4 1,4 2,4 3,4 0,5 1,5 4,5", // 33
-            "200,60 100,160 300,160 100,260 300,260 200,360 200,210|0,1 0,2 1,2 1,3 2,4 3,5 4,5 3,4 1,6 2,6 3,6 4,6", // 34
-            "100,100 300,100 200,180 150,240 250,240 200,320|0,1 0,2 1,2 2,3 2,4 3,5 4,5 3,4 0,3 1,4", // 35
-            "200,60 100,160 300,160 200,260 150,320 250,320|0,1 0,2 1,3 2,3 1,2 3,4 3,5 4,5 1,4 2,5", // 36
-            "100,100 200,100 200,200 300,200 300,300 200,300 200,200 100,200|0,1 1,2 2,3 3,4 4,5 5,6 6,7 7,0 0,2 3,6", // 37
-            "100,100 300,100 300,300 100,300 200,100 200,300|0,1 1,2 2,3 3,0 4,5 0,5 1,5 2,4 3,4", // 38
-            "150,100 250,100 150,240 250,240 200,300 100,300 300,300|0,1 0,2 1,3 2,4 3,4 2,3 2,5 3,6 5,6 4,5 4,6", // 39
-            "200,100 200,300 100,200 300,200 140,140 260,140 140,260 260,260|0,1 2,3 0,2 0,3 1,2 1,3 4,5 5,7 7,6 6,4 0,4 0,5 1,6 1,7 2,4 2,6 3,5 3,7", // 40
-            "100,160 300,160 100,300 300,300 200,230 200,80|0,1 1,2 2,3 3,0 0,4 1,4 2,4 3,4 0,5 1,5 4,5", // 41
-            "100,160 300,160 100,300 300,300 200,230 200,80|0,1 1,2 2,3 3,0 0,4 1,4 2,4 3,4 0,5 1,5 4,5", // 42
-            "100,100 300,100 100,240 300,240 150,300 250,300 200,170|0,1 0,2 1,3 2,3 2,4 3,5 4,5 0,6 1,6 2,6 3,6", // 43
-            "100,100 300,100 100,240 300,240 200,170 200,300|0,1 0,2 1,3 2,3 0,4 1,4 2,4 3,4 2,5 3,5 4,5", // 44
-            "200,80 120,180 280,180 120,280 280,280 200,230 200,340|0,1 0,2 1,3 2,4 3,4 1,4 2,3 1,5 2,5 3,5 4,5 3,6 4,6", // 45
-            "100,100 300,100 100,200 300,200 100,300 300,300 200,150 200,250|0,1 0,2 1,3 2,4 3,5 4,5 2,6 3,6 6,7 4,7 5,7 2,3", // 46
-            "150,100 250,100 150,200 250,200 100,260 300,260 200,320|0,1 0,2 1,3 2,4 3,5 4,6 5,6 2,3 0,3 1,2 4,5", // 47
-            "100,100 300,100 150,200 250,200 100,300 300,300 200,250|0,1 0,2 1,3 2,4 3,5 4,5 2,3 2,6 3,6 4,6 5,6", // 48
-            "150,100 250,100 100,180 300,180 150,260 250,260 200,340|0,1 0,2 1,3 2,4 3,5 4,6 5,6 2,3 0,4 1,5 2,5 3,4", // 49
-            "150,100 250,100 100,180 300,180 150,260 250,260 200,340|0,1 0,2 1,3 2,4 3,5 4,6 5,6 2,3 0,4 1,5 2,5 3,4", // 50
-            "100,140 300,140 100,260 300,260 200,200 150,100 250,100 200,320|0,1 0,2 1,3 2,3 0,4 1,4 2,4 3,4 0,5 1,6 5,6 2,7 3,7", // 51
-            "150,100 300,100 100,180 200,180 300,180 150,260 300,260 100,340 250,340|0,1 0,2 1,4 2,3 3,4 2,5 4,6 5,6 5,7 6,8 7,8 3,5 3,6", // 52
-            "100,120 300,120 100,240 300,240 200,180 200,320|0,1 0,2 1,3 2,3 0,4 1,4 2,4 3,4 2,5 3,5 4,5", // 53
-            "100,120 300,120 100,240 300,240 200,180 200,320|0,1 0,2 1,3 2,3 0,4 1,4 2,4 3,4 2,5 3,5 4,5", // 54
-            "100,140 300,140 100,240 300,240 200,200 200,100 200,300|0,1 0,2 1,3 2,3 0,4 1,4 2,4 3,4 0,5 1,5 2,6 3,6", // 55
-            "100,140 300,140 100,280 300,280 200,210 160,100 240,100 160,320 240,320|0,1 0,2 1,3 2,3 0,4 1,4 2,4 3,4 0,5 1,6 5,6 2,7 3,8 7,8", // 56
-            "100,160 300,160 100,240 300,240 150,100 250,100 150,300 250,300 200,200|0,1 0,2 1,3 2,3 0,4 1,5 4,5 2,6 3,7 6,7 0,8 1,8 2,8 3,8", // 57
-            "150,100 250,100 100,160 300,160 100,240 300,240 150,300 250,300 200,360|0,1 0,2 1,3 2,4 3,5 4,6 5,7 6,8 7,8 2,3 4,5 0,8 1,8", // 58
-            "200,60 100,120 300,120 160,180 240,180 100,240 300,240 200,300 200,380|0,1 0,2 1,3 2,4 3,5 4,6 5,7 6,7 7,8 1,2 5,6 3,4", // 59
-            "200,60 100,120 300,120 160,180 240,180 100,240 300,240 200,300|0,1 0,2 1,3 2,4 3,5 4,6 5,7 6,7 1,2 5,6 3,4 3,7 4,7", // 60
-            "150,100 250,100 100,180 300,180 150,260 250,260 200,340|0,1 0,2 1,3 2,4 3,5 4,6 5,6 2,3 0,4 1,5 4,5", // 61
-            "150,100 250,100 100,180 300,180 150,260 250,260 200,340|0,1 0,2 1,3 2,4 3,5 4,6 5,6 2,3 0,4 1,5 4,5", // 62
-            "100,180 200,100 300,100 200,180 300,260 100,260 100,340 200,340 300,340|0,1 1,2 0,3 2,3 3,4 4,5 5,3 5,6 6,7 7,8 8,4 3,7 4,7", // 63
-            "200,80 100,160 300,160 100,260 300,260 200,340 200,160 200,260|0,1 0,2 1,3 2,4 3,5 4,5 1,6 2,6 3,7 4,7 6,7 1,7 2,7", // 64
-            "150,100 250,100 100,180 300,180 150,260 250,260 200,340|0,1 0,2 1,3 2,4 3,5 4,6 5,6 2,3 0,4 1,5 4,5", // 65
-            "150,100 250,100 100,180 300,180 150,260 250,260 200,340|0,1 0,2 1,3 2,4 3,5 4,6 5,6 2,3 0,4 1,5 4,5", // 66
-            "100,160 200,240 300,160 150,80 250,80 100,320 300,320 150,400 250,400|0,1 2,1 0,3 3,4 4,2 0,5 5,6 6,2 5,7 7,8 8,6 1,7 1,8", // 67
-            "200,80 100,200 300,200 150,260 250,260 100,320 300,320 200,380 200,300|0,1 0,2 1,5 2,6 5,7 6,7 1,3 2,4 3,4 3,8 4,8 7,8", // 68
-            "100,100 300,100 100,200 300,200 200,250 150,300 250,300 200,360|0,1 0,2 1,3 2,4 3,4 2,5 3,6 5,7 6,7 4,5 4,6 0,4 1,4", // 69
-            "100,100 300,100 100,200 300,200 200,250 150,300 250,300 200,360|0,1 0,2 1,3 2,4 3,4 2,5 3,6 5,7 6,7 4,5 4,6 0,4 1,4", // 70
-            "150,100 250,100 100,200 300,200 200,260 100,340 300,340|0,1 0,2 1,3 2,4 3,4 2,5 3,6 4,5 4,6 0,4 1,4", // 71
-            "150,100 250,100 100,200 300,200 200,260 100,340 300,340|0,1 0,2 1,3 2,4 3,4 2,5 3,6 4,5 4,6 0,4 1,4", // 72
-            "100,120 300,120 150,200 250,200 100,280 300,280 200,360 200,160|0,1 0,4 1,5 4,6 5,6 2,3 2,4 3,5 4,7 5,7 6,7 0,7 1,7", // 73
-            "100,120 300,120 150,200 250,200 100,280 300,280 200,360 200,160|0,1 0,4 1,5 4,6 5,6 2,3 2,4 3,5 4,7 5,7 6,7 0,7 1,7", // 74
-            "100,100 300,100 100,200 300,200 200,260 100,340 300,340 200,150|0,1 0,2 1,3 2,4 3,4 2,5 3,6 5,6 4,5 4,6 0,7 1,7 2,7 3,7", // 75
-            "100,100 300,100 100,200 300,200 200,260 100,340 300,340 200,150|0,1 0,2 1,3 2,4 3,4 2,5 3,6 5,6 4,5 4,6 0,7 1,7 2,7 3,7", // 76
-            "100,100 300,100 100,200 300,200 200,140 150,260 250,260 180,320 220,320|0,1 0,2 1,3 2,5 3,6 5,6 5,7 6,8 4,2 4,3 4,5 4,6 4,7 4,8", // 77
-            "100,100 300,100 100,200 300,200 200,140 150,260 250,260 180,320 220,320|0,1 0,2 1,3 2,5 3,6 5,6 5,7 6,8 4,2 4,3 4,5 4,6 4,7 4,8", // 78
-            "150,100 250,100 100,160 300,160 150,220 250,220 100,280 300,280 200,340|0,1 0,2 1,3 2,4 3,5 4,5 4,6 5,7 6,8 7,8 2,6 3,7 2,8 3,8 0,5 1,4", // 79
-            "150,100 250,100 100,160 300,160 150,220 250,220 100,280 300,280 200,340|0,1 0,2 1,3 2,4 3,5 4,5 4,6 5,7 6,8 7,8 2,6 3,7 2,8 3,8 0,5 1,4", // 80
-            "150,100 250,100 100,180 300,180 150,260 250,260 200,340 200,200|0,1 0,2 1,3 2,6 3,6 4,6 5,6 2,4 3,5 4,7 5,7 0,7 1,7", // 81
-            "150,100 250,100 100,180 300,180 150,260 250,260 200,340 200,200|0,1 0,2 1,3 2,6 3,6 4,6 5,6 2,4 3,5 4,7 5,7 0,7 1,7", // 82
-            "150,100 100,180 250,160 320,180 100,300 250,250 320,300 150,340 200,230 200,280|0,1 0,2 1,4 2,3 3,6 4,7 6,7 1,8 3,8 4,9 6,9 8,9 7,9 2,8", // 83
-            "150,100 100,180 250,160 320,180 100,300 250,250 320,300 150,340 200,230 200,280|0,1 0,2 1,4 2,3 3,6 4,7 6,7 1,8 3,8 4,9 6,9 8,9 7,9 2,8", // 84
-            "100,120 200,120 300,120 100,220 200,220 300,220 100,320 200,320 300,320|0,1 1,2 3,4 4,5 6,7 7,8 0,3 1,4 2,5 3,6 4,7 5,8 0,4 2,4 3,7 5,7 1,3 1,5", // 85
-            "100,120 200,120 300,120 100,220 200,220 300,220 100,320 200,320 300,320|0,1 1,2 3,4 4,5 6,7 7,8 0,3 1,4 2,5 3,6 4,7 5,8 0,4 2,4 3,7 5,7 1,3 1,5", // 86
-            "100,100 300,140 100,180 300,220 100,260 300,300 100,340 300,380|0,2 2,4 4,6 1,3 3,5 5,7 0,1 2,1 2,3 4,3 4,5 6,5 6,7", // 87
-            "100,100 200,100 300,100 100,200 200,200 300,200 100,300 200,300 300,300|0,1 1,2 2,4 4,3 3,0 1,4 4,5 5,8 8,7 7,4 4,6 6,3 1,3 5,7 8,6 0,6 2,8", // 88
-            "150,100 250,100 100,180 300,180 150,240 250,240 100,320 300,320 200,360 200,160 200,280|0,1 0,2 1,3 2,4 3,5 4,6 5,7 6,8 7,8 0,9 1,9 2,9 3,9 4,10 5,10 6,10 7,10 9,10", // 89
-            "150,100 250,100 100,180 300,180 150,240 250,240 100,320 300,320 200,360 200,160 200,280|0,1 0,2 1,3 2,4 3,5 4,6 5,7 6,8 7,8 0,9 1,9 2,9 3,9 4,10 5,10 6,10 7,10 9,10", // 90
-            "200,80 150,140 250,140 100,200 300,200 200,200 150,280 250,280 100,360 300,360|0,1 0,2 1,3 2,4 3,7 4,8 7,9 8,9 1,5 2,5 3,5 4,5 7,5 8,5 0,5", // 91
-            "200,80 150,140 250,140 100,200 300,200 200,200 150,280 250,280 100,360 300,360|0,1 0,2 1,3 2,4 3,7 4,8 7,9 8,9 1,5 2,5 3,5 4,5 7,5 8,5 0,5", // 92
-            "200,80 150,160 250,160 100,240 300,240 150,300 250,300 200,360 200,240|0,1 0,2 1,3 2,4 3,8 4,8 5,8 6,8 5,7 6,7 1,8 2,8", // 93
-            "200,80 150,160 250,160 100,240 300,240 150,300 250,300 200,360 200,240|0,1 0,2 1,3 2,4 3,8 4,8 5,8 6,8 5,7 6,7 1,8 2,8", // 94
-            "200,100 100,200 300,200 150,150 250,150 150,250 250,250 200,300 200,380|0,1 0,2 1,2 3,4 1,3 2,4 1,5 2,6 5,7 6,7 7,8 5,6", // 95
-            "200,100 100,200 300,200 150,150 250,150 150,250 250,250 200,300 200,380|0,1 0,2 1,2 3,4 1,3 2,4 1,5 2,6 5,7 6,7 7,8 5,6", // 96
-            "160,100 240,100 100,220 300,220 140,300 260,300 200,380 200,200 140,180 260,180|0,1 0,2 1,3 2,4 3,5 4,6 5,6 2,7 3,7 4,7 5,7 8,7 9,7 0,8 1,9 8,2 9,3", // 97
-            "160,100 240,100 100,220 300,220 140,300 260,300 200,380 200,200 140,180 260,180|0,1 0,2 1,3 2,4 3,5 4,6 5,6 2,7 3,7 4,7 5,7 8,7 9,7 0,8 1,9 8,2 9,3", // 98
-            "100,140 200,140 300,140 100,240 200,240 300,240 100,340 200,340 300,340 50,240 350,240|0,1 1,2 3,4 4,5 6,7 7,8 0,3 1,4 2,5 3,6 4,7 5,8 0,9 6,9 2,10 8,10 3,9 5,10 0,4 2,4 6,4 8,4", // 99
-            "100,140 200,140 300,140 100,240 200,240 300,240 100,340 200,340 300,340 50,240 350,240|0,1 1,2 3,4 4,5 6,7 7,8 0,3 1,4 2,5 3,6 4,7 5,8 0,9 6,9 2,10 8,10 3,9 5,10 0,4 2,4 6,4 8,4" // 100
-        ];
-
-        let levels = [];
-        levelsData.forEach(data => {
-            let parts = data.split('|');
-            let nodes = parts[0].split(' ').map(p => { let c = p.split(','); return {x: parseInt(c[0]), y: parseInt(c[1])}; });
-            let edges = parts[1].split(' ').map(e => { let c = e.split(','); return [parseInt(c[0]), parseInt(c[1])]; });
-            levels.push({nodes, edges});
-        });
-
-        let currentLevelIdx = 0;
-        let path = [];
-        let isDragging = false;
-        let pointerPos = null;
-        let hitRadius = 35; 
-        let levelCompleted = false;
-
-        function initLevel() {
-            path = [];
-            isDragging = false;
-            pointerPos = null;
-            levelCompleted = false;
-            winMessage.classList.add('hidden');
-            winMessage.classList.remove('pop-animation');
-            levelIndicator.textContent = `${currentLevelIdx + 1}-Bosqich`;
-            draw();
-        }
-
-        function resetPath(userClicked = false) {
-            if(userClicked && path.length > 0) playSound('error');
-            path = [];
-            draw();
-        }
-
-        function nextLevel() {
-            currentLevelIdx++;
-            if (currentLevelIdx >= 100) currentLevelIdx = 0;
-            initLevel();
-        }
-
-        function getEdgeString(n1, n2) { return Math.min(n1, n2) + '-' + Math.max(n1, n2); }
-
-        function getDrawnEdges() {
-            let drawn = new Set();
-            for(let i = 0; i < path.length - 1; i++) {
-                drawn.add(getEdgeString(path[i], path[i+1]));
-            }
-            return drawn;
-        }
-
-        function draw() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            const level = levels[currentLevelIdx];
-            const drawnEdges = getDrawnEdges();
-
-            level.edges.forEach(edge => {
-                const n1 = level.nodes[edge[0]];
-                const n2 = level.nodes[edge[1]];
-                const edgeStr = getEdgeString(edge[0], edge[1]);
-                
-                ctx.beginPath();
-                ctx.moveTo(n1.x, n1.y);
-                ctx.lineTo(n2.x, n2.y);
-                ctx.lineWidth = 12;
-                ctx.lineCap = 'round';
-                ctx.strokeStyle = drawnEdges.has(edgeStr) ? '#2563eb' : '#cbd5e1'; 
-                ctx.stroke();
-            });
-
-            if (isDragging && path.length > 0 && pointerPos) {
-                const lastNode = level.nodes[path[path.length - 1]];
-                ctx.beginPath();
-                ctx.moveTo(lastNode.x, lastNode.y);
-                ctx.lineTo(pointerPos.x, pointerPos.y);
-                ctx.lineWidth = 12;
-                ctx.lineCap = 'round';
-                ctx.strokeStyle = 'rgba(37, 99, 235, 0.4)';
-                ctx.stroke();
-            }
-
-            level.nodes.forEach((node, idx) => {
-                ctx.beginPath();
-                ctx.arc(node.x, node.y, 16, 0, Math.PI * 2);
-                ctx.fillStyle = path.includes(idx) ? '#1e40af' : '#94a3b8';
-                ctx.fill();
-                
-                if (path.length > 0 && path[path.length - 1] === idx) {
-                    ctx.beginPath();
-                    ctx.arc(node.x, node.y, 6, 0, Math.PI * 2);
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fill();
-                }
+        // --- KUN VA TUN REJIMI ---
+        function applySavedTheme() {
+            const mode = localStorage.getItem('themeMode') || 'light';
+            document.body.classList.toggle('dark-mode', mode === 'dark');
+            document.querySelectorAll('.icon-circle-btn[title="Kun/Tun rejimi"], #theme-toggle-btn').forEach(b => {
+                b.innerText = mode === 'dark' ? '☀️' : '🌙';
             });
         }
+        function toggleTheme() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('themeMode', isDark ? 'dark' : 'light');
+            applySavedTheme();
+        }
+        applySavedTheme();
 
-        function getPointerPos(evt) {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
-            return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+        // --- OVOZ VA ANIMATSIYA ---
+        function playPopSound(freq = 600) {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+                const ctx = new AC(), osc = ctx.createOscillator(), g = ctx.createGain();
+                osc.type = 'sine'; osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.08);
+                g.gain.setValueAtTime(0.15, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+                osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.08);
+            } catch(e) {}
         }
 
-        function getHoveredNode(pos, nodes) {
-            for (let i = 0; i < nodes.length; i++) {
-                const dx = pos.x - nodes[i].x;
-                const dy = pos.y - nodes[i].y;
-                if (Math.sqrt(dx*dx + dy*dy) < hitRadius) return i;
+        function playRewardFanfare() {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+                const ctx = new AC();
+                [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                    const osc = ctx.createOscillator(), g = ctx.createGain();
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.09);
+                    g.gain.setValueAtTime(0.22, ctx.currentTime + i * 0.09);
+                    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.09 + 0.35);
+                    osc.connect(g); g.connect(ctx.destination);
+                    osc.start(ctx.currentTime + i * 0.09); osc.stop(ctx.currentTime + i * 0.09 + 0.35);
+                });
+            } catch(e) {}
+        }
+
+        function triggerCoinShower() {
+            const emojis = ['🪙', '✨', '🎉', '💰', '🪙'];
+            for (let i = 0; i < 24; i++) {
+                const d = document.createElement('div'); d.className = 'falling-coin';
+                d.innerText = emojis[i % emojis.length]; d.style.left = Math.random() * 94 + 'vw';
+                d.style.animationDuration = (1.2 + Math.random() * 1.1) + 's';
+                d.style.animationDelay = (Math.random() * 0.35) + 's';
+                document.body.appendChild(d); setTimeout(() => d.remove(), 2700);
             }
-            return -1;
         }
 
-        function handlePointerDown(e) {
-            if (levelCompleted || (!e.touches && e.button !== 0)) return; 
-            if (!e.touches) e.preventDefault();
-            
-            const pos = getPointerPos(e);
-            const level = levels[currentLevelIdx];
-            const nodeIdx = getHoveredNode(pos, level.nodes);
+        function showRewardCelebration(title, badgeText, descText, iconText = '🪙', withShower = true) {
+            document.getElementById('reward-icon').innerText = iconText;
+            document.getElementById('reward-title').innerText = title;
+            document.getElementById('reward-badge').innerText = badgeText;
+            document.getElementById('reward-desc').innerText = descText;
+            document.getElementById('reward-modal').style.display = 'flex';
+            if (withShower) { playRewardFanfare(); triggerCoinShower(); } else { playPopSound(450); }
+            if (currentScript === 'cyr') applyScriptToDOM();
+        }
+        function closeRewardModal() { document.getElementById('reward-modal').style.display = 'none'; }
+        function openModalById(id) { document.getElementById(id).style.display = 'flex'; if (currentScript === 'cyr') applyScriptToDOM(); }
+        function closeModalById(id) { document.getElementById(id).style.display = 'none'; }
 
-            if (nodeIdx !== -1) {
-                isDragging = true;
-                if (path.length === 0) {
-                    path.push(nodeIdx);
-                    playSound('draw');
-                } else if (path[path.length - 1] !== nodeIdx) {
-                    checkAndAddNode(nodeIdx, level);
+        // --- MA'LUMOTLAR ---
+        let platformData = { 
+            students: { "2": [], "3": [], "4": [], "5": [] }, 
+            homeworks: {}, videos: {}, notifications: [],
+            settings: { cardNumber: "8600 **** **** ****", monthlyPrice: "100 000 so'm" }
+        };
+        let docRef = db.collection("platformData").doc("mainDocument");
+
+        let currentGrade = null, currentStudent = null;
+        let selectedHwMonth = 1, selectedVidMonth = 1, activeLessonIndex = null;
+        let pendingStudentHwPhoto = "", uploadHwTargets = [], uploadVidTargets = [];
+
+        function initAdminMonthSelects() {
+            document.querySelectorAll('.dynamic-month-select').forEach(sel => {
+                sel.innerHTML = '<option value="">Oyni tanlang...</option>';
+                for(let m = 1; m <= 10; m++) sel.innerHTML += `<option value="${m}">${m}-oy</option>`;
+            });
+        }
+        initAdminMonthSelects();
+
+        function updateAdminLessonSelect(mId, lId) {
+            const m = parseInt(document.getElementById(mId).value);
+            const sel = document.getElementById(lId);
+            sel.innerHTML = '<option value="">Darsni tanlang...</option>';
+            if (!m) return;
+            for(let d = 1; d <= 12; d++) {
+                const idx = (m - 1) * 12 + (d - 1);
+                sel.innerHTML += `<option value="${idx}">${d}-dars (Jami: ${idx + 1})</option>`;
+            }
+        }
+
+        function formatLessonLabel(idx) { return `${Math.floor(idx / 12) + 1}-oy, ${(idx % 12) + 1}-dars`; }
+        function formatDateUZ(iso) { if (!iso || iso.indexOf('-') === -1) return "01.01.2011"; const p = iso.split('-'); return `${p[2]}.${p[1]}.${p[0]}`; }
+
+        function getDaysUntilBirthday(iso) {
+            if (!iso || iso.indexOf('-') === -1) iso = "2011-01-01";
+            const p = iso.split('-'), today = new Date(); today.setHours(0,0,0,0);
+            let nextB = new Date(today.getFullYear(), parseInt(p[1],10)-1, parseInt(p[2],10));
+            if (nextB < today) nextB = new Date(today.getFullYear()+1, parseInt(p[1],10)-1, parseInt(p[2],10));
+            return Math.round((nextB - today) / 86400000);
+        }
+
+        function getHighestUploadedIndex(dict) {
+            let maxIdx = -1;
+            for (let i = 0; i < 120; i++) if (dict && dict[i]) maxIdx = i;
+            return maxIdx;
+        }
+
+        function getGradeTotalLessons(grade) {
+            const hMax = getHighestUploadedIndex(platformData.homeworks?.[grade]);
+            const vMax = getHighestUploadedIndex(platformData.videos?.[grade]);
+            return Math.max(hMax, vMax) + 1;
+        }
+
+        function compressImageFile(file, maxSize, quality, cb) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement('canvas');
+                    let w = img.width, h = img.height;
+                    if (w > h) { if (w > maxSize) { h *= maxSize/w; w = maxSize; } }
+                    else { if (h > maxSize) { w *= maxSize/h; h = maxSize; } }
+                    c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+                    cb(c.toDataURL('image/jpeg', quality));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // --- BAZADAN YUKLASH ---
+        async function loadInitialData(isManual = false) {
+            try {
+                const doc = await docRef.get();
+                if (doc.exists) {
+                    platformData = doc.data();
+                    if(!platformData.students) platformData.students = {};
+                    ALL_GRADES.forEach(g => { if(!platformData.students[g]) platformData.students[g] = []; });
+                    if(!platformData.homeworks) platformData.homeworks = {};
+                    if(!platformData.videos) platformData.videos = {};
+                    if(!platformData.notifications) platformData.notifications = [];
+                    if(!platformData.settings) platformData.settings = { cardNumber: "8600 **** **** ****", monthlyPrice: "100 000 so'm" };
+                    localStorage.setItem('cachedPlatformData', JSON.stringify(platformData));
                 }
-                pointerPos = pos;
-                draw();
+                if (isManual) showRewardCelebration("Yangilandi!", "✅ Tayyor", "Ma'lumotlar yangilandi.", "🔄", false);
+            } catch (e) {
+                const cached = localStorage.getItem('cachedPlatformData');
+                if (cached) platformData = JSON.parse(cached);
+            }
+
+            document.getElementById('loading-screen').style.display = 'none';
+            updateAdminBadges();
+
+            if (currentGrade && currentStudent) {
+                const upd = platformData.students[currentGrade]?.find(s => s.id === currentStudent.id);
+                if (upd) { currentStudent = upd; checkStudentAccessAndRender(); }
+                else { logoutStudent(); return; }
+            } else if (!isManual) {
+                checkAutoLogin();
+            }
+
+            if (document.getElementById('students-management').style.display === 'block') renderAdminStudentsList();
+            if (document.getElementById('payments-panel').style.display === 'block') renderPaymentsList();
+            if (currentScript === 'cyr') applyScriptToDOM();
+        }
+
+        function manualRefreshData() { loadInitialData(true); }
+        window.onload = () => { resetHwQuestionContainer(); drawWheel(); loadInitialData(false); };
+
+        async function safeUpdateDB(cb) {
+            try {
+                const doc = await docRef.get();
+                let sData = doc.exists ? doc.data() : platformData;
+                if(!sData.students) sData.students = {};
+                ALL_GRADES.forEach(g => { if(!sData.students[g]) sData.students[g] = []; });
+                if(!sData.homeworks) sData.homeworks = {};
+                if(!sData.videos) sData.videos = {};
+                if(!sData.notifications) sData.notifications = [];
+                if(!sData.settings) sData.settings = { cardNumber: "8600 **** **** ****", monthlyPrice: "100 000 so'm" };
+
+                cb(sData);
+                if (sData.notifications.length > 25) sData.notifications = sData.notifications.slice(-25);
+
+                const clean = JSON.parse(JSON.stringify(sData));
+                await docRef.set(clean);
+                platformData = clean;
+                localStorage.setItem('cachedPlatformData', JSON.stringify(clean));
+                updateAdminBadges();
+
+                if (currentGrade && currentStudent) {
+                    currentStudent = platformData.students[currentGrade].find(s => s.id === currentStudent.id) || currentStudent;
+                    updateStudentUI();
+                }
+                if (document.getElementById('students-management').style.display === 'block') renderAdminStudentsList();
+                if (document.getElementById('payments-panel').style.display === 'block') renderPaymentsList();
+                if (document.getElementById('bday-requests-panel').style.display === 'block') renderBdayRequests();
+            } catch (e) {
+                alert("Saqlashda xatolik: internet yoki Firebase limitini tekshiring.");
+                throw e;
             }
         }
 
-        function handlePointerMove(e) {
-            if (!isDragging || levelCompleted) return;
-            if (!e.touches) e.preventDefault();
-            
-            pointerPos = getPointerPos(e);
-            const level = levels[currentLevelIdx];
-            const nodeIdx = getHoveredNode(pointerPos, level.nodes);
+        // --- NAVIGATSIYA ---
+        function switchToView(showId) {
+            ['class-selection','admin-login','admin-panel','admin-leaderboard-panel','student-selection','student-login','student-panel','payment-lock-screen'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.style.display = 'none';
+            });
+            document.getElementById(showId).style.display = 'block';
+            if (currentScript === 'cyr') applyScriptToDOM();
+        }
+        function goBack(id) { switchToView(id); }
 
-            if (nodeIdx !== -1 && path.length > 0) {
-                checkAndAddNode(nodeIdx, level);
+        function checkAutoLogin() {
+            const saved = localStorage.getItem('loggedInStudent');
+            if(saved) {
+                const d = JSON.parse(saved);
+                const st = platformData.students[d.grade]?.find(s => s.id === d.id);
+                if(st) { currentGrade = String(d.grade); currentStudent = st; enterStudentApp(); return; }
             }
-            draw();
+            switchToView('class-selection');
         }
 
-        function handlePointerUp() {
-            if(!isDragging) return;
-            isDragging = false;
-            pointerPos = null;
-            draw();
-            
-            const level = levels[currentLevelIdx];
-            const drawnEdges = getDrawnEdges();
-            
-            if (!levelCompleted && drawnEdges.size === level.edges.length && drawnEdges.size > 0) {
-                levelCompleted = true; 
-                playSound('win');
-                
-                setTimeout(() => {
-                    if (currentLevelIdx === 99) {
-                        winMessage.innerHTML = `
-                            <div class="text-6xl mb-2">🏆</div>
-                            <h2 class="text-3xl font-black text-blue-600 mb-2">Qoyilmaqom!</h2>
-                            <p class="text-slate-600 mb-6 text-center px-4 font-semibold">Siz barcha 100 ta bosqichni muvaffaqiyatli yakunladingiz!</p>
-                            <button onclick="nextLevel()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg transform transition active:scale-95">
-                                Boshidan boshlash
-                            </button>
-                        `;
-                    } else {
-                        winMessage.innerHTML = `
-                            <div class="text-6xl mb-2">✨</div>
-                            <h2 class="text-3xl font-black text-blue-600 mb-6">Ajoyib!</h2>
-                            <button onclick="nextLevel()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-xl shadow-lg transform transition active:scale-95 text-lg">
-                                Keyingisi ➔
-                            </button>
-                        `;
+        // --- ADMIN PANEL (PAROL: 0912) ---
+        function openAdminLogin() { switchToView('admin-login'); }
+        function verifyAdminPassword() {
+            if (document.getElementById('admin-password').value === "0912") {
+                closeAdminSection(); switchToView('admin-panel'); document.getElementById('admin-password').value = "";
+                updateAdminBadges();
+            } else alert("Parol noto'g'ri!");
+        }
+
+        function showAdminSection(id) {
+            document.getElementById('admin-menu').style.display = 'none';
+            document.querySelectorAll('#admin-panel .panel-section').forEach(s => s.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+            if (id === 'students-management') renderAdminStudentsList();
+            if (id === 'bday-requests-panel') renderBdayRequests();
+            if (id === 'payments-panel') {
+                document.getElementById('admin-card-input').value = platformData.settings?.cardNumber || "";
+                document.getElementById('admin-price-input').value = platformData.settings?.monthlyPrice || "100 000 so'm";
+                renderPaymentsList();
+            }
+            if (id === 'homework-upload') renderAdminExistingUploads('homework');
+            if (id === 'video-upload') renderAdminExistingUploads('video');
+        }
+        function closeAdminSection() {
+            document.querySelectorAll('#admin-panel .panel-section').forEach(s => s.style.display = 'none');
+            document.getElementById('admin-menu').style.display = 'grid';
+        }
+
+        function updateAdminBadges() {
+            let bCount = 0, pCount = 0;
+            ALL_GRADES.forEach(g => {
+                (platformData.students[g] || []).forEach(s => {
+                    if (s.pendingBirthday) bCount++;
+                    if (s.pendingPaymentReceipt) pCount++;
+                });
+            });
+            const bBtn = document.getElementById('admin-bday-req-btn');
+            if (bBtn) bBtn.innerText = `🎂 Tug'ilgan kun so'rovlari (${bCount})`;
+            const pBtn = document.getElementById('admin-payments-btn');
+            if (pBtn) pBtn.innerText = `💳 Oylik to'lovlar va Karta ${pCount > 0 ? '(' + pCount + ' chek!)' : ''}`;
+        }
+
+        // --- OYLIK TO'LOVLAR BOSHQARUVI ---
+        function savePaymentSettings() {
+            const card = document.getElementById('admin-card-input').value.trim();
+            const price = document.getElementById('admin-price-input').value.trim();
+            if (!card || !price) return alert("Karta va narxni kiriting!");
+            safeUpdateDB(data => {
+                data.settings = { cardNumber: card, monthlyPrice: price };
+            }).then(() => alert("Karta va narx saqlandi! ✅")).catch(()=>{});
+        }
+
+        function renderPaymentsList() {
+            const filterG = document.getElementById('pay-filter-grade').value;
+            const list = document.getElementById('admin-payments-list');
+            list.innerHTML = '';
+            const grades = filterG === 'all' ? ALL_GRADES : [filterG];
+
+            grades.forEach(g => {
+                const totalLes = getGradeTotalLessons(g);
+                (platformData.students[g] || []).forEach(s => {
+                    const hasLimit = typeof s.paidUntilLesson === 'number';
+                    const rem = hasLimit ? (s.paidUntilLesson - totalLes) : null;
+                    const isLocked = s.isBlocked || (hasLimit && rem <= 0);
+
+                    let statusBadge = isLocked 
+                        ? `<span class="student-status status-blocked">🔒 Tugagan</span>`
+                        : (hasLimit ? `<span class="student-status status-active">✅ ${rem} dars qoldi</span>` : `<span class="student-status status-active">Faol (cheksiz)</span>`);
+
+                    const receiptBtn = s.pendingPaymentReceipt 
+                        ? `<button class="gift-btn" style="width:auto; padding:6px 10px; font-size:12px;" onclick="viewReceiptPhoto('${g}', ${s.id})">🖼️ Chekni ko'rish</button>` 
+                        : '';
+
+                    list.innerHTML += `
+                        <li>
+                            <div class="li-header"><strong>${s.name} (${g}-sinf)</strong> ${statusBadge}</div>
+                            <div class="li-actions">
+                                ${receiptBtn}
+                                <button class="feature-btn" style="width:auto; padding:6px 10px; font-size:12px;" onclick="markStudentPaid('${g}', ${s.id})">✅ To'ladi (+12 dars)</button>
+                                <button class="danger-btn" onclick="markStudentUnpaid('${g}', ${s.id})">🔒 Tugadi</button>
+                            </div>
+                        </li>`;
+                });
+            });
+        }
+
+        function viewReceiptPhoto(g, sid) {
+            const s = platformData.students[g]?.find(x => x.id === sid);
+            if (s && s.pendingPaymentReceipt) {
+                document.getElementById('photo-modal-img').src = s.pendingPaymentReceipt;
+                document.getElementById('photo-modal').style.display = 'flex';
+            }
+        }
+
+        function markStudentPaid(g, sid) {
+            const totalLes = getGradeTotalLessons(g);
+            safeUpdateDB(data => {
+                const s = data.students[g].find(x => x.id === sid);
+                if (s) {
+                    s.isBlocked = false;
+                    s.paidUntilLesson = totalLes + 12;
+                    s.pendingPaymentReceipt = "";
+                }
+            }).then(() => alert("To'lov tasdiqlandi! O'quvchi +12 darsga ochildi. ✅")).catch(()=>{});
+        }
+
+        function markStudentUnpaid(g, sid) {
+            safeUpdateDB(data => {
+                const s = data.students[g].find(x => x.id === sid);
+                if (s) {
+                    s.isBlocked = true;
+                    s.paidUntilLesson = getGradeTotalLessons(g);
+                }
+            }).then(() => alert("O'quvchi to'lovi 'Tugadi' deb belgilandi va qulflandi.")).catch(()=>{});
+        }
+
+        // --- O'QUVCHILAR VA PAROL O'ZGARTIRISH ---
+        function addNewStudent() {
+            const name = document.getElementById('new-std-name').value.trim();
+            const grade = document.getElementById('new-std-grade').value;
+            const pass = document.getElementById('new-std-pass').value.trim();
+            if(!name || !grade || !pass) return alert("Barcha maydonlarni to'ldiring!");
+
+            const totalLes = getGradeTotalLessons(grade);
+            safeUpdateDB(data => {
+                data.students[grade].push({ 
+                    id: Date.now(), name, password: pass, coins: 0, points: 0, isBlocked: false,
+                    paidUntilLesson: totalLes + 12, pendingPaymentReceipt: "",
+                    history: [], homeworkResults: {}, penalizedHomeworks: {}, watchedVideos: {},
+                    lastGamePlayed: 0, lastGame2Played: 0, lastGame3Played: 0, gameKeys: {},
+                    lastWheelSpin: "", avatar: "", birthday: "2011-01-01", birthdayConfirmed: false,
+                    pendingBirthday: "", lastBirthdayBonusYear: 0, profileInfo: {}
+                });
+            }).then(() => {
+                document.getElementById('new-std-name').value = "";
+                document.getElementById('new-std-pass').value = "";
+                alert("O'quvchi qo'shildi (+12 dars avtomatik belgilandi)! ✅");
+            }).catch(()=>{});
+        }
+
+        function changeStudentPassword(grade, studentId) {
+            const s = platformData.students[grade]?.find(x => x.id === studentId);
+            if (!s) return;
+            const newPass = prompt(`${s.name} uchun yangi parolni kiriting:`, s.password);
+            if (newPass && newPass.trim()) {
+                safeUpdateDB(data => {
+                    const st = data.students[grade].find(x => x.id === studentId);
+                    if (st) st.password = newPass.trim();
+                }).then(() => alert("Parol muvaffaqiyatli o'zgartirildi! 🔑")).catch(()=>{});
+            }
+        }
+
+        function deleteStudent(grade, studentId) {
+            if(confirm("Bu o'quvchini o'chirmoqchimisiz?")) {
+                safeUpdateDB(data => { data.students[grade] = data.students[grade].filter(s => s.id !== studentId); }).catch(()=>{});
+            }
+        }
+
+        function renderAdminStudentsList() {
+            const list = document.getElementById('admin-students-list'); list.innerHTML = '';
+            ALL_GRADES.forEach(grade => {
+                (platformData.students[grade] || []).forEach(s => {
+                    const stat = s.isBlocked ? "Qulflangan" : "Faol";
+                    const cls = s.isBlocked ? "status-blocked" : "status-active";
+                    list.innerHTML += `
+                        <li>
+                            <div class="li-header"><strong>${s.name} (${grade}-sinf)</strong><span class="student-status ${cls}" onclick="toggleStudentStatus('${grade}', ${s.id})">${stat}</span></div>
+                            <div class="li-actions">
+                                <span style="font-size:13px; color:var(--text-muted);">Parol: ${s.password} | 🪙 ${s.coins || 0}</span>
+                                <button class="gift-btn" style="width:auto; padding:5px 10px; font-size:12px;" onclick="changeStudentPassword('${grade}', ${s.id})">🔑 Parol</button>
+                                <button class="danger-btn" onclick="deleteStudent('${grade}', ${s.id})">O'chirish</button>
+                            </div>
+                        </li>`;
+                });
+            });
+        }
+
+        function toggleStudentStatus(g, sid) {
+            safeUpdateDB(data => { const s = data.students[g].find(x => x.id === sid); if(s) s.isBlocked = !s.isBlocked; }).catch(()=>{});
+        }
+
+        // --- TUG'ILGAN KUN SO'ROVLARI ---
+        function renderBdayRequests() {
+            const list = document.getElementById('bday-requests-list'); list.innerHTML = '';
+            let found = false;
+            ALL_GRADES.forEach(g => {
+                (platformData.students[g] || []).forEach(s => {
+                    if (s.pendingBirthday) {
+                        found = true;
+                        list.innerHTML += `<li><div class="li-header"><strong>${s.name} (${g}-sinf)</strong><span style="color:#db2777; font-weight:900;">🎂 ${formatDateUZ(s.pendingBirthday)}</span></div><div class="li-actions"><button class="feature-btn" style="width:auto; padding:6px 12px; font-size:13px;" onclick="approveBirthday('${g}', ${s.id}, true)">✅ Tasdiqlash</button><button class="danger-btn" onclick="approveBirthday('${g}', ${s.id}, false)">❌ Rad etish</button></div></li>`;
                     }
-                    winMessage.classList.add('pop-animation');
-                    winMessage.classList.remove('hidden');
-                }, 300);
-            }
+                });
+            });
+            if (!found) list.innerHTML = '<li>So\'rovlar yo\'q.</li>';
         }
 
-        function checkAndAddNode(nodeIdx, level) {
-            const lastNodeIdx = path[path.length - 1];
-            if (nodeIdx === lastNodeIdx) return;
+        function approveBirthday(g, sid, ok) {
+            safeUpdateDB(data => {
+                const s = data.students[g].find(x => x.id === sid);
+                if (!s) return;
+                if (ok) { s.birthday = s.pendingBirthday; s.birthdayConfirmed = true; s.pendingBirthday = ""; }
+                else s.pendingBirthday = "";
+            }).then(() => alert(ok ? "Tasdiqlandi! ✅" : "Rad etildi.")).catch(()=>{});
+        }
 
-            const edgeExists = level.edges.find(e => 
-                (e[0] === nodeIdx && e[1] === lastNodeIdx) || 
-                (e[1] === nodeIdx && e[0] === lastNodeIdx)
-            );
+        // --- UY VAZIFA VA VIDEO YUKLASH ---
+        function renderAdminExistingUploads(type) {
+            const isHw = type === 'homework';
+            const g = document.getElementById(isHw ? 'hw-target-grade' : 'vid-target-grade').value;
+            const wrap = document.getElementById(isHw ? 'admin-hw-existing-wrap' : 'admin-vid-existing-wrap');
+            const box = document.getElementById(isHw ? 'admin-hw-existing-list' : 'admin-vid-existing-list');
+            if (!g) { wrap.style.display = 'none'; return; }
+            wrap.style.display = 'block';
+            const dict = isHw ? (platformData.homeworks[g] || {}) : (platformData.videos[g] || {});
+            const keys = Object.keys(dict).map(Number).sort((a,b)=>a-b);
+            if (!keys.length) { box.innerHTML = `<div style="font-size:13px;">Hali yuklanmagan. (Keyingisi: 1-oy, 1-dars)</div>`; return; }
+            const last = keys[keys.length - 1];
+            let html = `<div style="font-size:13px; font-weight:800; color:#10b981; margin-bottom:8px;">👉 Keyingi: ${last < 119 ? formatLessonLabel(last + 1) : 'Tugadi'}</div>`;
+            keys.forEach(idx => {
+                html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border-color); font-size:14px;"><span>✅ <strong>${formatLessonLabel(idx)}</strong></span><button class="danger-btn" style="padding:4px 8px; font-size:12px;" onclick="deleteUploadedItem('${type}','${g}',${idx})">🗑️</button></div>`;
+            });
+            box.innerHTML = html;
+        }
 
-            if (edgeExists) {
-                const edgeStr = getEdgeString(nodeIdx, lastNodeIdx);
-                const drawnEdges = getDrawnEdges();
-                
-                if (!drawnEdges.has(edgeStr)) {
-                    path.push(nodeIdx);
-                    playSound('draw');
+        function deleteUploadedItem(type, g, idx) {
+            if (!confirm("O'chirmoqchimisiz?")) return;
+            safeUpdateDB(data => {
+                if (type === 'homework' && data.homeworks[g]) delete data.homeworks[g][idx];
+                if (type === 'video' && data.videos[g]) delete data.videos[g][idx];
+            }).then(() => renderAdminExistingUploads(type)).catch(()=>{});
+        }
+
+        function createHwQuestionBlockHTML() {
+            return `<div class="hw-item">
+                <input type="text" class="hw-q" placeholder="Savol matni...">
+                <input type="file" accept="image/*" onchange="handleAdminHwImg(this)" style="font-size:12px; padding:6px;">
+                <input type="hidden" class="hw-img-data" value="">
+                <img class="hw-img-preview" src="" style="display:none; width:100%; max-height:160px; object-fit:contain; border-radius:10px; margin-bottom:6px;">
+                <div class="grid-2col" style="gap:6px; margin-bottom:6px;">
+                    <input type="text" class="hw-opt-a" placeholder="A variant (ixtiyoriy)" style="margin:0; font-size:13px; padding:8px;">
+                    <input type="text" class="hw-opt-b" placeholder="B variant" style="margin:0; font-size:13px; padding:8px;">
+                    <input type="text" class="hw-opt-c" placeholder="C variant" style="margin:0; font-size:13px; padding:8px;">
+                    <input type="text" class="hw-opt-d" placeholder="D variant" style="margin:0; font-size:13px; padding:8px;">
+                </div>
+                <input type="text" class="hw-a" placeholder="To'g'ri javob (yoki A, B, C, D)..." style="margin:0; border-color:#10b981;">
+            </div>`;
+        }
+        function resetHwQuestionContainer() { const c = document.getElementById('hw-questions-container'); if (c) c.innerHTML = createHwQuestionBlockHTML(); }
+        function addHwQuestionField() { const w = document.createElement('div'); w.innerHTML = createHwQuestionBlockHTML(); document.getElementById('hw-questions-container').appendChild(w.firstElementChild); }
+        function handleAdminHwImg(el) {
+            const f = el.files[0]; if (!f) return;
+            const p = el.closest('.hw-item');
+            compressImageFile(f, 480, 0.7, url => { p.querySelector('.hw-img-data').value = url; const i = p.querySelector('.hw-img-preview'); i.src = url; i.style.display = 'block'; });
+        }
+
+        function renderHwTargets() {
+            const d = document.getElementById('hw-targets-display'); d.innerHTML = '';
+            uploadHwTargets.forEach((t, i) => d.innerHTML += `<div class="target-tag">${t.grade}-sinf: ${formatLessonLabel(t.lesson)} <span onclick="uploadHwTargets.splice(${i},1);renderHwTargets()">✕</span></div>`);
+        }
+        function addHwTarget() {
+            const g = document.getElementById('hw-target-grade').value, l = document.getElementById('hw-target-lesson').value;
+            if(!g || l === "") return alert("Sinf, oy va darsni tanlang!");
+            if(!uploadHwTargets.find(t => t.grade === g && String(t.lesson) === String(l))) { uploadHwTargets.push({grade: g, lesson: parseInt(l)}); renderHwTargets(); }
+        }
+
+        function uploadHomework() {
+            if(!uploadHwTargets.length) return alert("Ro'yxatga qo'shing!");
+            const dlVal = document.getElementById('hw-deadline').value;
+            const dlTime = dlVal ? new Date(dlVal).getTime() : null;
+            const safeDl = isNaN(dlTime) ? null : dlTime;
+            const penalty = parseInt(document.getElementById('hw-penalty').value) || 0;
+
+            let qArr = [];
+            document.querySelectorAll('#hw-questions-container .hw-item').forEach(item => {
+                const q = item.querySelector('.hw-q').value.trim(), a = item.querySelector('.hw-a').value.trim(), img = item.querySelector('.hw-img-data').value;
+                const opts = ['.hw-opt-a','.hw-opt-b','.hw-opt-c','.hw-opt-d'].map(s => item.querySelector(s).value.trim());
+                if ((q || img) && a) {
+                    const obj = { question: q || "Rasmdagi topshiriqni bajaring:", answer: a };
+                    if (img) obj.image = img;
+                    if (opts.filter(x => x).length >= 2) obj.options = opts;
+                    qArr.push(obj);
                 }
+            });
+            if(!qArr.length) return alert("Savol va javob kiriting!");
+
+            safeUpdateDB(data => {
+                uploadHwTargets.forEach(t => {
+                    if(!data.homeworks[t.grade]) data.homeworks[t.grade] = {};
+                    data.homeworks[t.grade][t.lesson] = { questions: qArr, deadline: safeDl, penalty: penalty };
+                    data.notifications.push({ id: Date.now() + rand(1,999), grade: t.grade, type: 'homework', text: `Yangi uy vazifa: ${formatLessonLabel(t.lesson)}!`, date: new Date().toLocaleDateString() });
+                });
+            }).then(() => {
+                alert("Uyga vazifa yuklandi! ✅"); uploadHwTargets = []; renderHwTargets(); resetHwQuestionContainer(); renderAdminExistingUploads('homework');
+            }).catch(()=>{});
+        }
+
+        function renderVidTargets() {
+            const d = document.getElementById('vid-targets-display'); d.innerHTML = '';
+            uploadVidTargets.forEach((t, i) => d.innerHTML += `<div class="target-tag">${t.grade}-sinf: ${formatLessonLabel(t.lesson)} <span onclick="uploadVidTargets.splice(${i},1);renderVidTargets()">✕</span></div>`);
+        }
+        function addVidTarget() {
+            const g = document.getElementById('vid-target-grade').value, l = document.getElementById('vid-target-lesson').value;
+            if(!g || l === "") return alert("Sinf, oy va darsni tanlang!");
+            if(!uploadVidTargets.find(t => t.grade === g && String(t.lesson) === String(l))) { uploadVidTargets.push({grade: g, lesson: parseInt(l)}); renderVidTargets(); }
+        }
+        function uploadVideo() {
+            const link = document.getElementById('vid-link').value;
+            if(!uploadVidTargets.length || !link) return alert("Ma'lumotlarni to'ldiring!");
+            const vidId = link.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/)?.[2];
+            if(!vidId) return alert("Noto'g'ri YouTube havola!");
+            safeUpdateDB(data => {
+                uploadVidTargets.forEach(t => {
+                    if(!data.videos[t.grade]) data.videos[t.grade] = {};
+                    data.videos[t.grade][t.lesson] = vidId;
+                    data.notifications.push({ id: Date.now() + rand(1,999), grade: t.grade, type: 'video', text: `Yangi video dars: ${formatLessonLabel(t.lesson)}!`, date: new Date().toLocaleDateString() });
+                });
+            }).then(() => { alert("Video yuklandi! ✅"); uploadVidTargets = []; renderVidTargets(); document.getElementById('vid-link').value = ""; renderAdminExistingUploads('video'); }).catch(()=>{});
+        }
+
+        // --- SINF YOKI O'QUVCHI BO'YICHA COIN BERISH/OLISH ---
+        function loadStudentsForCoinAdmin() {
+            const g = document.getElementById('coin-grade-select').value;
+            const sel = document.getElementById('coin-student-select');
+            sel.innerHTML = "<option value=''>Tanlang...</option>";
+            if (g) {
+                sel.innerHTML += `<option value="ALL">👥 Butun ${g}-sinf (Hammaga)</option>`;
+                (platformData.students[g] || []).forEach(s => sel.innerHTML += `<option value="${s.id}">${s.name}</option>`);
             }
         }
 
-        canvas.addEventListener('mousedown', handlePointerDown);
-        canvas.addEventListener('mousemove', handlePointerMove);
-        window.addEventListener('mouseup', handlePointerUp);
-        
-        canvas.addEventListener('touchstart', handlePointerDown, {passive: false});
-        canvas.addEventListener('touchmove', handlePointerMove, {passive: false});
-        window.addEventListener('touchend', handlePointerUp);
+        function manageCoins() {
+            const g = document.getElementById('coin-grade-select').value;
+            const sid = document.getElementById('coin-student-select').value;
+            const act = document.getElementById('coin-action-select').value;
+            const amt = parseInt(document.getElementById('coin-amount').value);
+            const rsn = document.getElementById('coin-reason').value.trim();
+            if(!g || !sid || !amt || !rsn) return alert("Barcha maydonlarni to'ldiring!");
+
+            safeUpdateDB(data => {
+                const targets = sid === 'ALL' ? (data.students[g] || []) : [data.students[g].find(x => x.id == sid)].filter(Boolean);
+                targets.forEach(s => {
+                    s.coins = (s.coins || 0) + (act === 'give' ? amt : -amt);
+                    if(!s.history) s.history = [];
+                    s.history.push({ type: act === 'give' ? 'Admin berdi' : 'Admin oldi', amount: amt, reason: rsn, date: new Date().toLocaleDateString() });
+                });
+            }).then(() => {
+                alert(sid === 'ALL' ? `Butun ${g}-sinfga bajarildi! ✅` : "Coinlar yangilandi! ✅");
+                document.getElementById('coin-amount').value = ""; document.getElementById('coin-reason').value = "";
+            }).catch(()=>{});
+        }
+
+        function checkHwStatus() {
+            const g = document.getElementById('status-grade-select').value, l = document.getElementById('status-lesson-select').value;
+            if(!g || l === "") return alert("Tanlang!");
+            const list = document.getElementById('hw-status-list'); list.innerHTML = '';
+            (platformData.students[g] || []).forEach(s => {
+                const res = s.homeworkResults && s.homeworkResults[l];
+                const txt = res ? `<span style="color:#16a34a; font-weight:800;">✅ Topshirgan (+${res.earnedCoin} 🪙)</span>` : `<span style="color:#dc2626; font-weight:800;">❌ Topshirmagan</span>`;
+                const pBtn = (res && res.studentPhoto) ? `<button class="gift-btn" style="width:auto; padding:4px 8px; font-size:12px;" onclick="viewSubmittedPhoto('${g}',${s.id},${l})">🖼️</button>` : '';
+                list.innerHTML += `<li><div class="li-header"><span>${s.name}</span><div style="display:flex;gap:6px;align-items:center;">${pBtn} ${txt}</div></div></li>`;
+            });
+        }
+        function viewSubmittedPhoto(g, sid, l) {
+            const ph = platformData.students[g]?.find(x => x.id === sid)?.homeworkResults?.[l]?.studentPhoto;
+            if (ph) { document.getElementById('photo-modal-img').src = ph; document.getElementById('photo-modal').style.display = 'flex'; }
+        }
+
+        function renderAvatarHTML(url) { return url ? `<div class="lb-avatar"><img src="${url}"></div>` : `<div class="lb-avatar">👦</div>`; }
+
+        function openAdminLeaderboard() {
+            const list = document.getElementById('admin-leaderboard-list'); list.innerHTML = '';
+            let all = [];
+            ALL_GRADES.forEach(g => (platformData.students[g] || []).forEach(s => all.push({ id: s.id, name: s.name, coins: s.coins || 0, grade: g, avatar: s.avatar || "" })));
+            all.sort((a,b) => b.coins - a.coins);
+            all.forEach((s, i) => {
+                const m = i===0?"🥇":i===1?"🥈":i===2?"🥉":`${i+1}.`;
+                const li = document.createElement('li'); li.style.cursor = 'pointer';
+                li.onclick = () => showStudentHistoryModal(s.grade, s.id);
+                li.innerHTML = `<div class="li-header"><div class="lb-user"><span style="min-width:24px;font-weight:900;">${m}</span>${renderAvatarHTML(s.avatar)}<span><strong>${s.name}</strong> <small>(${s.grade}-s)</small></span></div><span class="coin-text">${s.coins} 🪙 ❯</span></div>`;
+                list.appendChild(li);
+            });
+            closeAdminSection(); switchToView('admin-leaderboard-panel');
+        }
+
+        function showStudentHistoryModal(g, sid) {
+            const s = platformData.students[g]?.find(x => x.id === sid); if (!s) return;
+            document.getElementById('modal-student-name').innerText = `👦 ${s.name} (${g}-sinf) | 🪙 ${s.coins || 0}`;
+            const p = s.profileInfo || {};
+            document.getElementById('modal-student-info').innerHTML = `🎂 ${formatDateUZ(s.birthday)} ${s.birthdayConfirmed?'✅':''}<br>📍 ${p.region||'-'}, ${p.district||'-'}, ${p.school||'-'} (${p.classLetter||'-'})<br>👨‍👩‍👦 Ota: ${p.fatherName||'-'} | Ona: ${p.motherName||'-'}`;
+            const list = document.getElementById('modal-history-list'); list.innerHTML = '';
+            if (!s.history?.length) list.innerHTML = '<li>Tarix bo\'sh.</li>';
+            else s.history.slice().reverse().forEach(h => list.innerHTML += `<li><div class="li-header"><strong>${h.type}</strong><span class="coin-text">${h.amount} 🪙</span></div><div style="font-size:13px;color:var(--text-muted);">💡 ${h.reason} (${h.date})</div></li>`);
+            document.getElementById('history-modal').style.display = 'flex';
+        }
+        function closeHistoryModal() { document.getElementById('history-modal').style.display = 'none'; }
+
+        // --- O'QUVCHI KIRISH VA TO'LOV TEKSHIRUVI ---
+        function openStudentLogin(grade) {
+            currentGrade = String(grade);
+            const list = document.getElementById('students-list'); list.innerHTML = '';
+            (platformData.students[grade] || []).forEach(s => {
+                const li = document.createElement('li'); li.style.cursor = 'pointer';
+                li.innerHTML = `<div class="li-header"><div class="lb-user">${renderAvatarHTML(s.avatar)}<span><strong>${s.name}</strong></span></div><span>❯</span></div>`;
+                li.onclick = () => { currentStudent = s; switchToView('student-login'); };
+                list.appendChild(li);
+            });
+            switchToView('student-selection');
+        }
+
+        function verifyStudentPassword() {
+            if (document.getElementById('student-password').value === currentStudent.password) {
+                localStorage.setItem('loggedInStudent', JSON.stringify({ grade: currentGrade, id: currentStudent.id }));
+                document.getElementById('student-password').value = "";
+                enterStudentApp();
+            } else alert("Parol noto'g'ri!");
+        }
+
+        function checkStudentAccessAndRender() {
+            const totalLes = getGradeTotalLessons(currentGrade);
+            const hasLimit = typeof currentStudent.paidUntilLesson === 'number';
+            const rem = hasLimit ? (currentStudent.paidUntilLesson - totalLes) : 99;
+
+            if (currentStudent.isBlocked || (hasLimit && rem <= 0)) {
+                const card = platformData.settings?.cardNumber || "8600 **** **** ****";
+                const price = platformData.settings?.monthlyPrice || "100 000 so'm";
+                document.getElementById('payment-lock-msg').innerHTML = `Sizning oylik to'lovingiz yakunlandi.<br><br><span style="color:#4f46e5; font-size:20px;">💳 ${card}</span><br>shu kartaga <strong>${price}</strong> pul o'tkazib, chekni rasmga olib yuboring.`;
+                document.getElementById('receipt-upload-status').innerText = currentStudent.pendingPaymentReceipt ? "✅ Chek yuborilgan, ustoz tasdiqlashini kuting!" : "";
+                switchToView('payment-lock-screen');
+                return false;
+            }
+            updateStudentUI();
+            return true;
+        }
+
+        function handleReceiptUpload(event) {
+            const f = event.target.files[0]; if (!f) return;
+            compressImageFile(f, 500, 0.7, url => {
+                safeUpdateDB(data => {
+                    const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                    if (s) s.pendingPaymentReceipt = url;
+                }).then(() => {
+                    document.getElementById('receipt-upload-status').innerText = "✅ Chek muvaffaqiyatli yuborildi! Ustoz tez orada profilingizni ochadi.";
+                }).catch(()=>{});
+            });
+        }
+
+        function enterStudentApp() {
+            if (!checkStudentAccessAndRender()) return;
+            switchToView('student-panel');
+            switchBottomTab('asosiy');
+            setTimeout(() => {
+                checkHomeworkPenalties();
+                checkBirthdayAutoReward();
+            }, 600);
+        }
+
+        // --- UY VAZIFA BAJARMAGANLARGA AVTOMATIK JARIMA ---
+        function checkHomeworkPenalties() {
+            if (!currentStudent) return;
+            const gradeHws = platformData.homeworks?.[currentGrade] || {};
+            const now = Date.now();
+            const toPenalize = [];
+
+            Object.keys(gradeHws).forEach(idx => {
+                const hw = gradeHws[idx];
+                const hasSubmitted = currentStudent.homeworkResults && currentStudent.homeworkResults[idx];
+                const alreadyPenalized = currentStudent.penalizedHomeworks && currentStudent.penalizedHomeworks[idx];
+                if (hw.penalty > 0 && hw.deadline && now > hw.deadline && !hasSubmitted && !alreadyPenalized) {
+                    toPenalize.push({ idx, penalty: hw.penalty });
+                }
+            });
+
+            if (toPenalize.length > 0) {
+                let totalDeduct = 0;
+                safeUpdateDB(data => {
+                    const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                    if (!s) return;
+                    if (!s.penalizedHomeworks) s.penalizedHomeworks = {};
+                    if (!s.history) s.history = [];
+                    toPenalize.forEach(item => {
+                        if (!s.penalizedHomeworks[item.idx]) {
+                            s.penalizedHomeworks[item.idx] = true;
+                            s.coins = (s.coins || 0) - item.penalty;
+                            totalDeduct += item.penalty;
+                            s.history.push({
+                                type: "⚠️ Jarima",
+                                amount: -item.penalty,
+                                reason: `Uy vazifa bajarmaganingiz uchun (${formatLessonLabel(item.idx)})`,
+                                date: new Date().toLocaleDateString()
+                            });
+                        }
+                    });
+                }).then(() => {
+                    if (totalDeduct > 0) {
+                        showRewardCelebration("Uy vazifa jarimasi ⚠️", `-${totalDeduct} 🪙 Coin`, "Uy vazifa bajarmaganingiz uchun sizdan coin olib tashlandi.", "⚠️", false);
+                    }
+                }).catch(()=>{});
+            }
+        }
+
+        function updateStudentUI() {
+            if (!currentStudent) return;
+            document.getElementById('top-grade-label').innerText = `${currentGrade}-sinf`;
+            document.getElementById('welcome-msg').innerText = `Salom, ${currentStudent.name}! 👋`;
+            document.getElementById('student-coins').innerText = currentStudent.coins || 0;
+            document.getElementById('top-points').innerText = currentStudent.points || 0;
+            document.getElementById('hub-points-display').innerText = currentStudent.points || 0;
+            
+            document.getElementById('profile-name').innerText = currentStudent.name;
+            document.getElementById('profile-grade').innerText = `${currentGrade}-sinf o'quvchisi`;
+            document.getElementById('profile-coins').innerText = currentStudent.coins || 0;
+            document.getElementById('profile-points').innerText = currentStudent.points || 0;
+
+            if (currentStudent.avatar) {
+                document.getElementById('profile-avatar-img').src = currentStudent.avatar;
+                document.getElementById('profile-avatar-img').style.display = 'block';
+                document.getElementById('profile-avatar-placeholder').style.display = 'none';
+            } else {
+                document.getElementById('profile-avatar-img').style.display = 'none';
+                document.getElementById('profile-avatar-placeholder').style.display = 'block';
+            }
+
+            // To'lovga 3, 2, 1 dars qolganda eslatma
+            const totalLes = getGradeTotalLessons(currentGrade);
+            const hasLimit = typeof currentStudent.paidUntilLesson === 'number';
+            const rem = hasLimit ? (currentStudent.paidUntilLesson - totalLes) : 99;
+            const payBanner = document.getElementById('payment-warning-banner');
+            if (hasLimit && rem >= 1 && rem <= 3) {
+                payBanner.style.display = 'block';
+                payBanner.innerText = `⚠️ Sizning oylik to'lovingiz yaqinlashmoqda! (Yana ${rem} ta dars qoldi)`;
+            } else {
+                payBanner.style.display = 'none';
+            }
+
+            // Baraban holati
+            const todayStr = new Date().toISOString().split('T')[0];
+            document.getElementById('wheel-status-text').innerText = currentStudent.lastWheelSpin === todayStr
+                ? "✅ Bugun barabanni aylantirgansiz! Ertaga yana urinib ko'ring."
+                : "🔥 Bugungi imkoniyat tayyor! Aylantirish uchun bosing.";
+
+            // Tug'ilgan kun
+            const bday = currentStudent.birthday || "2011-01-01";
+            const dLeft = getDaysUntilBirthday(bday);
+            document.getElementById('bday-current-text').innerText = `📅 Sana: ${formatDateUZ(bday)}`;
+            document.getElementById('bday-countdown-text').innerText = dLeft === 0 ? "🎉 Bugun tug'ilgan kuningiz!" : `⏳ Tug'ilgan kuningizgacha ${dLeft} kun qoldi!`;
+            if (currentStudent.birthdayConfirmed) {
+                document.getElementById('bday-edit-area').style.display = 'none';
+                document.getElementById('bday-status-note').innerText = "✅ Ustoz tomonidan tasdiqlangan.";
+            } else if (currentStudent.pendingBirthday) {
+                document.getElementById('bday-edit-area').style.display = 'none';
+                document.getElementById('bday-status-note').innerText = `⏳ Tasdiqlash kutilmoqda: ${formatDateUZ(currentStudent.pendingBirthday)}`;
+            } else {
+                document.getElementById('bday-edit-area').style.display = 'block';
+                document.getElementById('student-bday-input').value = bday;
+                document.getElementById('bday-status-note').innerText = "";
+            }
+
+            const p = currentStudent.profileInfo || {};
+            document.getElementById('prof-region').value = p.region || "";
+            document.getElementById('prof-district').value = p.district || "";
+            document.getElementById('prof-school').value = p.school || "";
+            document.getElementById('prof-class-letter').value = p.classLetter || "";
+            document.getElementById('prof-father').value = p.fatherName || "";
+            document.getElementById('prof-mother').value = p.motherName || "";
+
+            updateNotificationsUI();
+            renderStudentHistory();
+            if (currentScript === 'cyr') applyScriptToDOM();
+        }
+
+        // --- OMAD BARABANI (10 BO'LIM, ARALASH) ---
+        const WHEEL_SLICES = [
+            { label: "0 🪙", type: "coin", val: 0, color: "#94a3b8" },
+            { label: "1 🪙", type: "coin", val: 1, color: "#10b981" },
+            { label: "🔑 1-o'yin", type: "key", val: 1, color: "#6366f1" },
+            { label: "0 🪙", type: "coin", val: 0, color: "#64748b" },
+            { label: "2 🪙", type: "coin", val: 2, color: "#f59e0b" },
+            { label: "🔑 2-o'yin", type: "key", val: 2, color: "#ec4899" },
+            { label: "1 🪙", type: "coin", val: 1, color: "#059669" },
+            { label: "0 🪙", type: "coin", val: 0, color: "#94a3b8" },
+            { label: "🔑 3-o'yin", type: "key", val: 3, color: "#8b5cf6" },
+            { label: "1 🪙", type: "coin", val: 1, color: "#10b981" }
+        ];
+        let wheelRotation = 0, isSpinning = false;
+
+        function drawWheel() {
+            const canvas = document.getElementById('wheel-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const arc = (2 * Math.PI) / WHEEL_SLICES.length;
+            ctx.clearRect(0, 0, 280, 280);
+            WHEEL_SLICES.forEach((sl, i) => {
+                const start = i * arc - Math.PI / 2;
+                ctx.beginPath(); ctx.moveTo(140, 140);
+                ctx.arc(140, 140, 136, start, start + arc);
+                ctx.fillStyle = sl.color; ctx.fill();
+                ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+
+                ctx.save(); ctx.translate(140, 140); ctx.rotate(start + arc / 2);
+                ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.font = "bold 14px Nunito";
+                ctx.fillText(sl.label, 122, 5); ctx.restore();
+            });
+            ctx.beginPath(); ctx.arc(140, 140, 22, 0, 2 * Math.PI); ctx.fillStyle = "#fff"; ctx.fill();
+        }
+
+        function openWheelModal() {
+            drawWheel();
+            const todayStr = new Date().toISOString().split('T')[0];
+            const btn = document.getElementById('spin-wheel-btn');
+            if (currentStudent.lastWheelSpin === todayStr || localStorage.getItem(`wheel_${currentStudent.id}_${todayStr}`)) {
+                btn.disabled = true; btn.innerText = "✅ Bugun aylantirildi"; btn.style.opacity = "0.6";
+            } else {
+                btn.disabled = false; btn.innerText = "🎯 Aylantirish!"; btn.style.opacity = "1";
+            }
+            document.getElementById('wheel-modal').style.display = 'flex';
+        }
+        function closeWheelModal() { if (!isSpinning) document.getElementById('wheel-modal').style.display = 'none'; }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            const todayStr = new Date().toISOString().split('T')[0];
+            if (currentStudent.lastWheelSpin === todayStr || localStorage.getItem(`wheel_${currentStudent.id}_${todayStr}`)) return;
+
+            isSpinning = true;
+            localStorage.setItem(`wheel_${currentStudent.id}_${todayStr}`, "1");
+            const btn = document.getElementById('spin-wheel-btn');
+            btn.disabled = true; btn.innerText = "Aylanmoqda...";
+
+            const winIdx = Math.floor(Math.random() * WHEEL_SLICES.length);
+            const sliceDeg = 360 / WHEEL_SLICES.length;
+            const targetDeg = 360 - (winIdx * sliceDeg + sliceDeg / 2);
+            wheelRotation += 1800 + targetDeg - (wheelRotation % 360);
+
+            document.getElementById('wheel-canvas').style.transform = `rotate(${wheelRotation}deg)`;
+
+            // Ticking sound
+            let ticks = 0;
+            const tickInt = setInterval(() => {
+                playPopSound(400 + (ticks % 4) * 80);
+                ticks++; if (ticks > 18) clearInterval(tickInt);
+            }, 220);
+
+            setTimeout(() => {
+                isSpinning = false;
+                document.getElementById('wheel-modal').style.display = 'none';
+                const prize = WHEEL_SLICES[winIdx];
+
+                if (prize.type === 'coin') {
+                    if (prize.val > 0) {
+                        showRewardCelebration("Baraban yutug'i!", `+${prize.val} 🪙 Coin`, `Tabriklaymiz! Barabandan ${prize.val} ta oltin tanga yutdingiz!`, `${prize.val}`, true);
+                    } else {
+                        showRewardCelebration("Keyingi safar omad!", "0 🪙 Coin", "Bu safar 0 tushdi, ertaga yana urinib ko'ring!", "🍀", false);
+                    }
+                    safeUpdateDB(data => {
+                        const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                        if (s) {
+                            s.lastWheelSpin = todayStr;
+                            if (prize.val > 0) {
+                                s.coins = (s.coins || 0) + prize.val;
+                                if (!s.history) s.history = [];
+                                s.history.push({ type: "🎡 Baraban", amount: prize.val, reason: "Omad barabani yutug'i", date: new Date().toLocaleDateString() });
+                            }
+                        }
+                    }).catch(()=>{});
+                } else {
+                    const gNum = prize.val;
+                    const expireTime = Date.now() + 6 * 60 * 60 * 1000;
+                    showRewardCelebration("🔑 O'yin Kaliti Yutdingiz!", `${gNum}-o'yin (6 soat)`, `${gNum}-o'yin siz uchun 6 soatga ochildi! Hoziroq o'ynab 100 ball yig'ishingiz mumkin!`, "🔑", true);
+                    safeUpdateDB(data => {
+                        const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                        if (s) {
+                            s.lastWheelSpin = todayStr;
+                            if (!s.gameKeys) s.gameKeys = {};
+                            s.gameKeys[gNum] = expireTime;
+                            if (gNum === 1) s.lastGamePlayed = 0;
+                            if (gNum === 2) s.lastGame2Played = 0;
+                            if (gNum === 3) s.lastGame3Played = 0;
+                            localStorage.removeItem(`lastGame${gNum}_${s.id}`);
+                        }
+                    }).catch(()=>{});
+                }
+            }, 4600);
+        }
+
+        // --- XABARNOMALAR, TUG'ILGAN KUN, PROFIL ---
+        function updateNotificationsUI() {
+            const myN = (platformData.notifications || []).filter(n => String(n.grade) === String(currentGrade));
+            const lastId = parseInt(localStorage.getItem('lastSeenNotif_' + currentStudent.id) || '0');
+            const unread = myN.filter(n => n.id > lastId);
+            const b = document.getElementById('notif-badge-count'), hb = document.getElementById('home-notif-banner');
+            if (unread.length) {
+                b.innerText = unread.length; b.style.display = 'flex';
+                hb.style.display = 'block'; document.getElementById('home-notif-text').innerText = unread[unread.length-1].text;
+            } else { b.style.display = 'none'; hb.style.display = 'none'; }
+        }
+
+        function openNotifModal() {
+            const myN = (platformData.notifications || []).filter(n => String(n.grade) === String(currentGrade)).slice().reverse();
+            const list = document.getElementById('notif-list'); list.innerHTML = '';
+            if (!myN.length) list.innerHTML = '<li>Xabarlar yo\'q.</li>';
+            else {
+                myN.forEach(n => list.innerHTML += `<li><strong>${n.type==='homework'?'📝':'🎬'} ${n.text}</strong><small style="color:var(--text-muted);">${n.date}</small></li>`);
+                localStorage.setItem('lastSeenNotif_' + currentStudent.id, myN[0].id.toString());
+            }
+            updateNotificationsUI(); openModalById('notif-modal');
+        }
+        function closeNotifModal() { closeModalById('notif-modal'); }
+
+        function requestBirthdayConfirm() {
+            const val = document.getElementById('student-bday-input').value;
+            if (!val) return alert("Sanani tanlang!");
+            safeUpdateDB(data => {
+                const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                if (s && !s.birthdayConfirmed) s.pendingBirthday = val;
+            }).then(() => { closeModalById('prof-bday-modal'); showRewardCelebration("Yuborildi!", formatDateUZ(val), "Ustoz tasdiqlagach profilga qo'yiladi!", "🎂", false); }).catch(()=>{});
+        }
+
+        function checkBirthdayAutoReward() {
+            if (!currentStudent || !currentStudent.birthdayConfirmed) return;
+            const curYear = new Date().getFullYear();
+            if (getDaysUntilBirthday(currentStudent.birthday) === 0 && currentStudent.lastBirthdayBonusYear !== curYear) {
+                showRewardCelebration("🎂 Tug'ilgan Kuningiz Bilan!", "+30 🪙 Coin", "Ustozdan 30 $ (30 Coin) tug'ilgan kun sovg'asi!", "30", true);
+                safeUpdateDB(data => {
+                    const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                    if (s && s.lastBirthdayBonusYear !== curYear) {
+                        s.coins = (s.coins || 0) + 30; s.lastBirthdayBonusYear = curYear;
+                        if (!s.history) s.history = [];
+                        s.history.push({ type: "🎂 Tug'ilgan kun", amount: 30, reason: "Ustozdan 30 $ (30 Coin) sovg'a", date: new Date().toLocaleDateString() });
+                    }
+                }).catch(()=>{});
+            }
+        }
+
+        function saveStudentProfileInfo() {
+            const info = {
+                region: document.getElementById('prof-region').value.trim(),
+                district: document.getElementById('prof-district').value.trim(),
+                school: document.getElementById('prof-school').value.trim(),
+                classLetter: document.getElementById('prof-class-letter').value.trim(),
+                fatherName: document.getElementById('prof-father').value.trim(),
+                motherName: document.getElementById('prof-mother').value.trim()
+            };
+            safeUpdateDB(data => { const s = data.students[currentGrade].find(x => x.id === currentStudent.id); if (s) s.profileInfo = info; })
+            .then(() => { closeModalById('prof-info-modal'); showRewardCelebration("Saqlandi!", "✅ Profil", "Ma'lumotlaringiz saqlandi.", "📋", false); }).catch(()=>{});
+        }
+
+        function handleAvatarUpload(e) {
+            const f = e.target.files[0]; if (!f) return;
+            compressImageFile(f, 160, 0.75, url => {
+                safeUpdateDB(data => { const s = data.students[currentGrade].find(x => x.id === currentStudent.id); if (s) s.avatar = url; })
+                .then(() => showRewardCelebration("Saqlandi!", "📸 Rasm", "Profil rasmi yangilandi!", "👦", false)).catch(()=>{});
+            });
+        }
+
+        function renderStudentHistory() {
+            const list = document.getElementById('history-list'); if (!list || !currentStudent) return;
+            list.innerHTML = '';
+            if (!currentStudent.history?.length) list.innerHTML = "<li>Tarix bo'sh.</li>";
+            else currentStudent.history.slice().reverse().forEach(h => list.innerHTML += `<li><div class="li-header"><strong>📅 ${h.date} — ${h.type}</strong><span class="coin-text">${h.amount} 🪙</span></div><div style="font-size:13px;color:var(--text-muted);">💡 ${h.reason}</div></li>`);
+        }
+
+        function logoutStudent() {
+            isGameActive = false; clearInterval(gameInterval);
+            localStorage.removeItem('loggedInStudent'); currentGrade = null; currentStudent = null;
+            switchToView('class-selection');
+        }
+
+        function switchBottomTab(tab) {
+            isGameActive = false; clearInterval(gameInterval);
+            document.getElementById('video-embed-container').innerHTML = '';
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+
+            if (tab === 'missiya') showHwMonthsView();
+            else if (tab === 'organish') showVidMonthsView();
+            else if (tab === 'oyinlar') showGamesHub();
+            else if (tab === 'profil') updateStudentUI();
+            if (currentScript === 'cyr') applyScriptToDOM();
+        }
+
+        function openStudentLeaderboardModal() {
+            const list = document.getElementById('leaderboard-list'); list.innerHTML = '';
+            let all = [];
+            ALL_GRADES.forEach(g => (platformData.students[g] || []).forEach(s => all.push({ name: s.name, coins: s.coins || 0, grade: g, avatar: s.avatar || "" })));
+            all.sort((a,b) => b.coins - a.coins);
+            all.forEach((s, i) => {
+                const m = i===0?"🥇":i===1?"🥈":i===2?"🥉":`${i+1}.`;
+                list.innerHTML += `<li><div class="li-header"><div class="lb-user"><span style="min-width:24px;font-weight:900;">${m}</span>${renderAvatarHTML(s.avatar)}<span><strong>${s.name}</strong> <small>(${s.grade}-s)</small></span></div><span class="coin-text">${s.coins} 🪙</span></div></li>`;
+            });
+            openModalById('student-leaderboard-modal');
+        }
+        function closeStudentLeaderboardModal() { closeModalById('student-leaderboard-modal'); }
+
+        // --- VAZIFALAR (10 OY, 120 DARS) ---
+        function showHwMonthsView() {
+            document.getElementById('hw-lessons-box').style.display = 'none';
+            document.getElementById('homework-work-box').style.display = 'none';
+            document.getElementById('hw-months-box').style.display = 'block';
+            const dict = platformData.homeworks?.[currentGrade] || {};
+            const maxIdx = getHighestUploadedIndex(dict), activeM = maxIdx >= 0 ? Math.floor(maxIdx/12)+1 : 1;
+            const grid = document.getElementById('hw-months-grid'); grid.innerHTML = '';
+            for (let m = 1; m <= 10; m++) {
+                let cnt = 0; for (let i=(m-1)*12; i<m*12; i++) if (dict[i]) cnt++;
+                let cls = 'state-red', sub = `${cnt}/12 dars`;
+                if (cnt === 12 && m < activeM) { cls = 'state-gray'; sub = "Tugallangan"; }
+                else if (m === activeM && cnt > 0) { cls = 'state-green'; sub = `Joriy (${cnt}/12)`; }
+                else if (cnt === 12) { cls = 'state-gray'; sub = "12/12"; }
+                else if (cnt > 0) cls = 'state-green';
+                const b = document.createElement('button'); b.className = `lesson-card-btn ${cls}`;
+                b.innerHTML = `<span>📅 ${m}-oy</span><small>${sub}</small>`; b.onclick = () => openHwMonthLessons(m);
+                grid.appendChild(b);
+            }
+        }
+
+        function openHwMonthLessons(m) {
+            selectedHwMonth = m;
+            document.getElementById('hw-months-box').style.display = 'none';
+            document.getElementById('homework-work-box').style.display = 'none';
+            document.getElementById('hw-lessons-box').style.display = 'block';
+            document.getElementById('hw-lessons-title').innerText = `📝 ${m}-oy vazifalari`;
+            const dict = platformData.homeworks?.[currentGrade] || {}, maxIdx = getHighestUploadedIndex(dict);
+            const grid = document.getElementById('hw-lessons-grid'); grid.innerHTML = '';
+            for (let d = 1; d <= 12; d++) {
+                const idx = (m-1)*12 + (d-1), up = Boolean(dict[idx]);
+                let cls = 'state-red', sub = "Yuklanmagan";
+                if (up) { cls = idx === maxIdx ? 'state-green' : 'state-gray'; sub = idx === maxIdx ? "Yangi!" : "Yuklangan"; }
+                if (currentStudent.homeworkResults?.[idx]) sub = "✅ Topshirilgan";
+                const b = document.createElement('button'); b.className = `lesson-card-btn ${cls}`;
+                b.innerHTML = `<span>${d}-dars</span><small>${sub}</small>`;
+                b.onclick = () => { if (!up) return showRewardCelebration("Yuklanmagan", `${d}-dars`, "Hali vazifa yuklanmagan.", "⏳", false); loadHomeworkArea(idx, d); };
+                grid.appendChild(b);
+            }
+        }
+
+        function handleStudentHwPhoto(e) {
+            const f = e.target.files[0]; if (!f) return;
+            compressImageFile(f, 400, 0.65, url => { pendingStudentHwPhoto = url; const i = document.getElementById('student-hw-photo-preview'); i.src = url; i.style.display = 'block'; });
+        }
+
+        function selectTestOption(qIdx, letter, optText, btn) {
+            const g = btn.closest('.student-hw-item');
+            g.querySelectorAll('.test-opt-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            const inp = g.querySelector('.student-answer-input');
+            inp.value = optText; inp.setAttribute('data-letter', letter);
+        }
+
+        function loadHomeworkArea(idx, dNum) {
+            activeLessonIndex = idx; pendingStudentHwPhoto = "";
+            document.getElementById('student-hw-photo-input').value = ""; document.getElementById('student-hw-photo-preview').style.display = 'none';
+            document.getElementById('hw-lessons-box').style.display = 'none'; document.getElementById('homework-work-box').style.display = 'block';
+            document.getElementById('hw-current-title').innerText = `📝 ${selectedHwMonth}-oy, ${dNum}-dars`;
+            const area = document.getElementById('homework-questions-area'); area.innerHTML = '';
+            const btn = document.getElementById('submit-hw-btn'), pBox = document.getElementById('student-hw-photo-box');
+
+            if (currentStudent.homeworkResults?.[idx]) { area.innerHTML = currentStudent.homeworkResults[idx].html; btn.style.display = 'none'; pBox.style.display = 'none'; return; }
+
+            const hw = platformData.homeworks[currentGrade][idx];
+            if (hw.deadline && Date.now() > hw.deadline) area.innerHTML += `<div class="deadline-warning">⏳ Muddat tugagan! Coin berilmaydi.</div>`;
+            const letters = ['A','B','C','D'];
+            hw.questions.forEach((q, i) => {
+                const imgH = q.image ? `<img src="${q.image}" style="width:100%; border-radius:12px; margin-bottom:10px;">` : '';
+                let inpH = `<input type="text" class="student-answer-input" data-index="${i}" placeholder="Javobingiz..." style="margin:0;">`;
+                if (q.options && q.options.filter(x => x && x.trim()).length >= 2) {
+                    let oH = `<input type="hidden" class="student-answer-input" data-index="${i}" value="">`;
+                    q.options.forEach((ot, oi) => { if (ot && ot.trim()) { const sv = ot.replace(/'/g,"\\'").replace(/"/g,'&quot;'); oH += `<button type="button" class="test-opt-btn" onclick="selectTestOption(${i},'${letters[oi]}','${sv}',this)"><strong>${letters[oi]})</strong> ${ot}</button>`; } });
+                    inpH = oH;
+                }
+                area.innerHTML += `<div class="student-hw-item"><p style="margin:0 0 8px;"><strong>${i+1}-savol:</strong> ${q.question}</p>${imgH}${inpH}</div>`;
+            });
+            pBox.style.display = 'block'; btn.style.display = 'block';
+        }
+
+        function submitHomework() {
+            const hw = platformData.homeworks[currentGrade][activeLessonIndex];
+            const inputs = document.querySelectorAll('.student-answer-input');
+            const isLate = hw.deadline && Date.now() > hw.deadline;
+            let corr = 0, tot = hw.questions.length, resHtml = "<h4>Natijalar:</h4>";
+
+            inputs.forEach(inp => {
+                const i = inp.getAttribute('data-index'), sA = inp.value.trim().toLowerCase(), sL = (inp.getAttribute('data-letter')||"").toLowerCase(), cA = hw.questions[i].answer.trim().toLowerCase();
+                if (sA === cA || (sL && sL === cA)) { corr++; resHtml += `<div class="hw-result-item hw-correct">✅ <strong>${i*1+1}-savol:</strong> ${inp.value || sL.toUpperCase()}</div>`; }
+                else resHtml += `<div class="hw-result-item hw-incorrect">❌ <strong>${i*1+1}-savol:</strong> ${inp.value || "Bo'sh"} (To'g'ri: ${hw.questions[i].answer})</div>`;
+            });
+
+            const pct = (corr / tot) * 100;
+            const coin = isLate ? 0 : (pct === 100 ? 2 : (pct >= 30 ? 1 : 0));
+            if (coin > 0) showRewardCelebration("Vazifa bajarildi!", `+${coin} 🪙 Coin`, `${tot} tadan ${corr} ta to'g'ri!`, `${coin}`, true);
+            resHtml = `<h3>${tot} tadan ${corr} ta to'g'ri!</h3>` + resHtml;
+
+            safeUpdateDB(data => {
+                const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                if (s) {
+                    if (!s.homeworkResults) s.homeworkResults = {};
+                    s.homeworkResults[activeLessonIndex] = { html: resHtml, earnedCoin: coin, studentPhoto: pendingStudentHwPhoto || "" };
+                    if (coin > 0) {
+                        s.coins = (s.coins || 0) + coin;
+                        if (!s.history) s.history = [];
+                        s.history.push({ type: "Uyga vazifa", amount: coin, reason: formatLessonLabel(activeLessonIndex), date: new Date().toLocaleDateString() });
+                    }
+                }
+            }).then(() => {
+                document.getElementById('homework-questions-area').innerHTML = resHtml;
+                document.getElementById('submit-hw-btn').style.display = 'none';
+                document.getElementById('student-hw-photo-box').style.display = 'none';
+            }).catch(()=>{});
+        }
+
+        // --- VIDEOLAR (+10 BALL OCHGANDA, +1 COIN OXIRIGACHA KO'RGANDA) ---
+        let ytPlayer = null;
+        function showVidMonthsView() {
+            document.getElementById('video-embed-container').innerHTML = '';
+            document.getElementById('vid-lessons-box').style.display = 'none';
+            document.getElementById('video-work-box').style.display = 'none';
+            document.getElementById('vid-months-box').style.display = 'block';
+            const dict = platformData.videos?.[currentGrade] || {}, maxIdx = getHighestUploadedIndex(dict), activeM = maxIdx >= 0 ? Math.floor(maxIdx/12)+1 : 1;
+            const grid = document.getElementById('vid-months-grid'); grid.innerHTML = '';
+            for (let m = 1; m <= 10; m++) {
+                let cnt = 0; for (let i=(m-1)*12; i<m*12; i++) if (dict[i]) cnt++;
+                let cls = 'state-red', sub = `${cnt}/12 video`;
+                if (cnt === 12 && m < activeM) { cls = 'state-gray'; sub = "Tugallangan"; }
+                else if (m === activeM && cnt > 0) { cls = 'state-green'; sub = `Joriy (${cnt}/12)`; }
+                else if (cnt === 12) { cls = 'state-gray'; sub = "12/12"; }
+                else if (cnt > 0) cls = 'state-green';
+                const b = document.createElement('button'); b.className = `lesson-card-btn ${cls}`;
+                b.innerHTML = `<span>🎬 ${m}-oy</span><small>${sub}</small>`; b.onclick = () => openVidMonthLessons(m);
+                grid.appendChild(b);
+            }
+        }
+
+        function openVidMonthLessons(m) {
+            selectedVidMonth = m;
+            document.getElementById('video-embed-container').innerHTML = '';
+            document.getElementById('vid-months-box').style.display = 'none';
+            document.getElementById('video-work-box').style.display = 'none';
+            document.getElementById('vid-lessons-box').style.display = 'block';
+            document.getElementById('vid-lessons-title').innerText = `🎬 ${m}-oy videolari`;
+            const dict = platformData.videos?.[currentGrade] || {}, maxIdx = getHighestUploadedIndex(dict);
+            const grid = document.getElementById('vid-lessons-grid'); grid.innerHTML = '';
+            for (let d = 1; d <= 12; d++) {
+                const idx = (m-1)*12 + (d-1), up = Boolean(dict[idx]);
+                let cls = 'state-red', sub = "Yuklanmagan";
+                if (up) { cls = idx === maxIdx ? 'state-green' : 'state-gray'; sub = idx === maxIdx ? "Yangi!" : "Ko'rish"; }
+                if (currentStudent.watchedVideos?.[idx]?.finished) sub = "✅ Ko'rilgan (+1 🪙)";
+                const b = document.createElement('button'); b.className = `lesson-card-btn ${cls}`;
+                b.innerHTML = `<span>${d}-dars</span><small>${sub}</small>`;
+                b.onclick = () => { if (!up) return showRewardCelebration("Yuklanmagan", `${d}-dars`, "Hali video yuklanmagan.", "⏳", false); loadVideoArea(idx, d); };
+                grid.appendChild(b);
+            }
+        }
+
+        function loadVideoArea(idx, dNum) {
+            activeLessonIndex = idx;
+            document.getElementById('vid-lessons-box').style.display = 'none';
+            document.getElementById('video-work-box').style.display = 'block';
+            document.getElementById('video-current-title').innerText = `🎬 ${selectedVidMonth}-oy, ${dNum}-dars`;
+
+            const vidId = platformData.videos[currentGrade][idx];
+            const container = document.getElementById('video-embed-container');
+            container.innerHTML = `<div id="yt-player-div"></div>`;
+
+            // Videoni ochgani uchun +10 ball (bir marta)
+            if (!currentStudent.watchedVideos?.[idx]?.opened) {
+                safeUpdateDB(data => {
+                    const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                    if (s) {
+                        if (!s.watchedVideos) s.watchedVideos = {};
+                        if (!s.watchedVideos[idx]) s.watchedVideos[idx] = {};
+                        if (!s.watchedVideos[idx].opened) {
+                            s.watchedVideos[idx].opened = true;
+                            s.points = (s.points || 0) + 10;
+                        }
+                    }
+                }).catch(()=>{});
+            }
+
+            if (window.YT && YT.Player) {
+                ytPlayer = new YT.Player('yt-player-div', {
+                    height: '260', width: '100%', videoId: vidId,
+                    playerVars: { rel: 0 },
+                    events: {
+                        onStateChange: function(e) {
+                            if (e.data === 0) rewardVideoFinished(idx);
+                        }
+                    }
+                });
+            } else {
+                container.innerHTML = `<iframe width="100%" height="260" src="https://www.youtube.com/embed/${vidId}?rel=0" frameborder="0" allowfullscreen></iframe>`;
+            }
+        }
+
+        function rewardVideoFinished(idx) {
+            if (currentStudent.watchedVideos?.[idx]?.finished) return;
+            showRewardCelebration("Video dars tugadi!", "+1 🪙 Coin", "Videoni oxirigacha tomosha qilganingiz uchun +1 Coin berildi!", "1", true);
+            safeUpdateDB(data => {
+                const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                if (s) {
+                    if (!s.watchedVideos) s.watchedVideos = {};
+                    if (!s.watchedVideos[idx]) s.watchedVideos[idx] = { opened: true };
+                    if (!s.watchedVideos[idx].finished) {
+                        s.watchedVideos[idx].finished = true;
+                        s.coins = (s.coins || 0) + 1;
+                        if (!s.history) s.history = [];
+                        s.history.push({ type: "🎬 Video dars", amount: 1, reason: `Oxirigacha ko'rildi (${formatLessonLabel(idx)})`, date: new Date().toLocaleDateString() });
+                    }
+                }
+            }).catch(()=>{});
+        }
+
+        // --- O'YINLAR (HAFTALIK JADVAL + 06:00-23:00 + KALITLAR) ---
+        let gameInterval = null, gameTimer = 25, gameScore = 0, currentAnswer = null, isGameActive = false, activeGameType = 1;
+        function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+        const GAME_DAYS = { 1: [1, 4], 2: [2, 5], 3: [3, 6] }; // 1=Dush, 2=Sesh, 3=Chor, 4=Pay, 5=Juma, 6=Shan
+        const DAY_NAMES = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+
+        function getNextPlayDayName(gameType) {
+            const today = new Date().getDay();
+            const days = GAME_DAYS[gameType];
+            for (let add = 1; add <= 7; add++) {
+                const d = (today + add) % 7;
+                if (days.includes(d)) return DAY_NAMES[d];
+            }
+            return DAY_NAMES[days[0]];
+        }
+
+        function hasActiveKey(gameType) {
+            const exp = currentStudent?.gameKeys?.[gameType] || 0;
+            return Date.now() < exp;
+        }
+
+        function showGamesHub() {
+            isGameActive = false; clearInterval(gameInterval);
+            document.getElementById('games-hub').style.display = 'block';
+            document.getElementById('math-game-1-play').style.display = 'none';
+            document.getElementById('math-game-2-play').style.display = 'none';
+            document.getElementById('math-game-3-play').style.display = 'none';
+            if (currentStudent) document.getElementById('hub-points-display').innerText = currentStudent.points || 0;
+
+            const today = new Date().getDay();
+            [1, 2, 3].forEach(g => {
+                const btn = document.getElementById(`btn-play-game-${g}`);
+                if (hasActiveKey(g)) btn.innerText = "🔑 Kalit bilan ochiq! O'ynash";
+                else if (GAME_DAYS[g].includes(today)) btn.innerText = "▶️ Bugun ochiq! O'ynash";
+                else btn.innerText = `🔒 Yopiq (${getNextPlayDayName(g)} 06:00)`;
+            });
+        }
+
+        function exchangePointsToCoins() {
+            const pts = currentStudent.points || 0;
+            if (pts < 100) return showRewardCelebration("Ball yetarli emas", `${pts} / 100 ball`, `Yana ${100 - pts} ball to'plang!`, "🎯", false);
+            const c = Math.floor(pts / 100), spent = c * 100;
+            showRewardCelebration("Ballar Coinga aylandi!", `+${c} 🪙 Coin`, `${spent} ball evaziga +${c} Coin oldingiz!`, `${c}`, true);
+            safeUpdateDB(data => {
+                const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                if (s && (s.points || 0) >= spent) {
+                    s.points -= spent; s.coins = (s.coins || 0) + c;
+                    if (!s.history) s.history = [];
+                    s.history.push({ type: "Ball almashinuvi", amount: c, reason: `${spent} ball almashtirildi`, date: new Date().toLocaleDateString() });
+                }
+            }).catch(()=>{});
+        }
+
+        function checkAndStartGame(gameType) {
+            const now = new Date();
+            const hour = now.getHours();
+            const day = now.getDay();
+            const keyActive = hasActiveKey(gameType);
+
+            // 1. Vaqt tekshiruvi: 06:00 - 23:00
+            if (hour < 6 || hour >= 23) {
+                return showRewardCelebration("Uyqu vaqti 🌙", "06:00 – 23:00", "Hozir uyqu vaqti! O'yinlarni ertalab soat 06:00 dan kech 23:00 gacha o'ynash mumkin.", "🌙", false);
+            }
+
+            // 2. Kun tekshiruvi (agar 6 soatlik kalit bo'lmasa)
+            if (!keyActive && !GAME_DAYS[gameType].includes(day)) {
+                const nextDay = getNextPlayDayName(gameType);
+                return showRewardCelebration("Bugun dam olish 🔒", `${nextDay} 06:00`, `Bu o'yin uchun bugun dam olish. ${nextDay} kuni soat 06:00 dan boshlab o'ynaysiz!`, "📅", false);
+            }
+
+            // 3. 24 soatlik / 100 ball cheklovi
+            const storageKey = `lastGame${gameType}_${currentStudent.id}`;
+            const dbField = gameType===1?(currentStudent.lastGamePlayed||0):(gameType===2?(currentStudent.lastGame2Played||0):(currentStudent.lastGame3Played||0));
+            const lastPlay = Math.max(dbField, parseInt(localStorage.getItem(storageKey) || '0'));
+            const diff = Date.now() - lastPlay;
+            if (diff < 24 * 3600 * 1000) {
+                const left = 24 * 3600 * 1000 - diff;
+                const h = Math.floor(left/3600000), m = Math.floor((left%3600000)/60000);
+                return showRewardCelebration("Vaqt chegarasi ⏳", `${h} soat ${m} daq.`, "Siz bugun ushbu o'yinni o'ynab bo'lgansiz!", "⏳", false);
+            }
+
+            activeGameType = gameType;
+            localStorage.setItem(storageKey, Date.now().toString());
+            document.getElementById('games-hub').style.display = 'none';
+            gameScore = 0; isGameActive = true;
+
+            if (gameType === 1) { document.getElementById('math-game-1-play').style.display = 'block'; document.getElementById('game1-score').innerText = '0'; nextGame1Question(); }
+            else if (gameType === 2) { document.getElementById('math-game-2-play').style.display = 'block'; document.getElementById('game2-score').innerText = '0'; nextGame2Question(); }
+            else { document.getElementById('math-game-3-play').style.display = 'block'; document.getElementById('game3-score').innerText = '0'; nextGame3Round(); }
+        }
+
+        function generateEasyGradeQuestion(grade) {
+            let qText = "", ans = 0, isDec = false, isWP = false;
+            const g = String(grade);
+            if (g === "2") {
+                const t = rand(1,4);
+                if (t===1) { let a=rand(5,30), b=rand(4,25); qText=`${a} + ${b} = ?`; ans=a+b; }
+                else if (t===2) { let a=rand(18,50), b=rand(5,16); qText=`${a} - ${b} = ?`; ans=a-b; }
+                else if (t===3) { let a=rand(2,5), b=rand(2,6); qText=`${a} × ${b} = ?`; ans=a*b; }
+                else { isWP=true; let a=rand(6,15), b=rand(4,12); qText=`🍎 Savatda ${a} ta qizil va ${b} ta yashil olma bor. Jami nechta?`; ans=a+b; }
+            } else if (g === "3") {
+                const t = rand(1,4);
+                if (t===1) { let a=rand(15,55), b=rand(10,35); qText=`${a} + ${b} = ?`; ans=a+b; }
+                else if (t===2) { let a=rand(35,85), b=rand(10,30); qText=`${a} - ${b} = ?`; ans=a-b; }
+                else if (t===3) { let a=rand(2,8), b=rand(2,8); qText=`${a} × ${b} = ?`; ans=a*b; }
+                else { isWP=true; let a=rand(4,9), b=rand(3,7); qText=`📚 Har bir javonda ${a} tadan kitob bor. ${b} ta javonda jami nechta?`; ans=a*b; }
+            } else if (g === "4") {
+                const t = rand(1,4);
+                if (t===1) { let a=rand(10,20), b=rand(2,5); qText=`${a} × ${b} = ?`; ans=a*b; }
+                else if (t===2) { let b=rand(3,6), q=rand(8,16); qText=`${b*q} ÷ ${b} = ?`; ans=q; }
+                else if (t===3) { let x=rand(10,35), a=rand(10,40); qText=`x + ${a} = ${x+a}\nx = ?`; ans=x; }
+                else { isWP=true; let v=rand(40,70), tm=rand(2,4); qText=`🚗 Mashina soatiga ${v} km tezlikda ${tm} soat yurdi. Necha km bosdi?`; ans=v*tm; }
+            } else {
+                const t = rand(1,3);
+                if (t===1) { isDec=true; let a=rand(10,45)/10, b=rand(5,25)/10; qText=`${a} + ${b} = ?`; ans=Number((a+b).toFixed(1)); }
+                else if (t===2) { let base=rand(2,10)*10; qText=`${base} ning 50% i nechaga teng?`; ans=base/2; }
+                else { let d=rand(5,12), n1=rand(1,d-2), n2=rand(1,d-n1); qText=`${n1}/${d} + ${n2}/${d} = ?/${d}\n(Suratni toping)`; ans=n1+n2; }
+            }
+            let opts = new Set([ans]);
+            while (opts.size < 4) { let df=rand(1,6)*(Math.random()<0.5?1:-1); let c=isDec?Number((ans+df/10).toFixed(1)):ans+df; if(c>=0 && c!==ans) opts.add(c); }
+            return { question: qText, answer: ans, timeLimit: isWP?35:25, options: Array.from(opts).sort(()=>Math.random()-0.5) };
+        }
+
+        function nextGame1Question() {
+            if (!isGameActive) return;
+            const q = generateEasyGradeQuestion(currentGrade);
+            gameTimer = q.timeLimit; currentAnswer = q.answer;
+            document.getElementById('game1-timer').innerText = gameTimer;
+            document.getElementById('game1-question').innerText = q.question;
+            const a = document.getElementById('game1-options'); a.innerHTML = '';
+            q.options.forEach(o => a.innerHTML += `<button class="feature-btn" onclick="checkGame1Answer(${o})">${o}</button>`);
+            clearInterval(gameInterval);
+            gameInterval = setInterval(() => { gameTimer--; document.getElementById('game1-timer').innerText = gameTimer; if(gameTimer<=0){ clearInterval(gameInterval); finishActiveGame("⏳ Vaqt tugadi!"); } }, 1000);
+        }
+
+        function checkGame1Answer(ch) {
+            if (!isGameActive) return; clearInterval(gameInterval);
+            if (Number(ch) === Number(currentAnswer)) {
+                gameScore += (gameTimer > 12) ? 2 : 1;
+                if (gameScore >= 100) { gameScore = 100; finishActiveGame("🎉 Siz 100 ballga yetib keldingiz! Keyingi o'yinni 24 soatdan keyin davom ettirasiz."); return; }
+                document.getElementById('game1-score').innerText = gameScore; nextGame1Question();
+            } else finishActiveGame(`❌ Xato! To'g'ri javob: ${currentAnswer}`);
+        }
+
+        function makeSimpleExpr(g) {
+            if (String(g)==="2") { let a=rand(4,20), b=rand(3,15); return {text:`${a} + ${b}`, val:a+b}; }
+            if (String(g)==="3") { let a=rand(10,35), b=rand(5,25); return {text:`${a} + ${b}`, val:a+b}; }
+            if (String(g)==="4") { let a=rand(10,20), b=rand(2,5); return {text:`${a} × ${b}`, val:a*b}; }
+            let a=rand(10,35)/10, b=rand(10,25)/10; return {text:`${a} + ${b}`, val:Number((a+b).toFixed(1))};
+        }
+
+        function nextGame2Question() {
+            if (!isGameActive) return; gameTimer = 25; document.getElementById('game2-timer').innerText = gameTimer;
+            let l = makeSimpleExpr(currentGrade), r = makeSimpleExpr(currentGrade);
+            if (Math.random() < 0.25) { let d = rand(2,8); r = {text:`${Number((l.val+d).toFixed(1))} - ${d}`, val:l.val}; }
+            document.getElementById('comp-left').innerText = l.text; document.getElementById('comp-right').innerText = r.text;
+            currentAnswer = l.val > r.val ? '>' : (l.val < r.val ? '<' : '=');
+            clearInterval(gameInterval);
+            gameInterval = setInterval(() => { gameTimer--; document.getElementById('game2-timer').innerText = gameTimer; if(gameTimer<=0){ clearInterval(gameInterval); finishActiveGame("⏳ Vaqt tugadi!"); } }, 1000);
+        }
+
+        function checkGame2Answer(s) {
+            if (!isGameActive) return; clearInterval(gameInterval);
+            if (s === currentAnswer) {
+                gameScore += (gameTimer > 12) ? 2 : 1;
+                if (gameScore >= 100) { gameScore = 100; finishActiveGame("🎉 Siz 100 ballga yetib keldingiz! Keyingi o'yinni 24 soatdan keyin davom ettirasiz."); return; }
+                document.getElementById('game2-score').innerText = gameScore; nextGame2Question();
+            } else finishActiveGame(`❌ Xato! To'g'ri belgi: ${currentAnswer}`);
+        }
+
+        const EMOJI_PAIRS = [['🍎','🍅'],['🐶','🐺'],['🐱','🐯'],['😀','😃'],['🌞','🌻'],['⚽','🏀'],['🚗','🚕'],['🦋','🐝'],['🍓','🍒'],['🐸','🐢'],['🦊','🐻'],['🍩','🍪'],['🚀','✈️'],['👑','🎩'],['🐟','🐬']];
+        function nextGame3Round() {
+            if (!isGameActive) return; gameTimer = 15; document.getElementById('game3-timer').innerText = gameTimer;
+            const p = EMOJI_PAIRS[rand(0, EMOJI_PAIRS.length-1)];
+            const main = Math.random()<0.5?p[0]:p[1], odd = main===p[0]?p[1]:p[0], oddIdx = rand(0,8);
+            currentAnswer = oddIdx;
+            const g = document.getElementById('emoji-game-grid'); g.innerHTML = '';
+            for (let i=0; i<9; i++) g.innerHTML += `<button class="emoji-cell-btn" onclick="checkGame3Answer(${i})">${i===oddIdx?odd:main}</button>`;
+            clearInterval(gameInterval);
+            gameInterval = setInterval(() => { gameTimer--; document.getElementById('game3-timer').innerText = gameTimer; if(gameTimer<=0){ clearInterval(gameInterval); finishActiveGame("⏳ Vaqt tugadi!"); } }, 1000);
+        }
+
+        function checkGame3Answer(i) {
+            if (!isGameActive) return; clearInterval(gameInterval);
+            if (i === currentAnswer) {
+                gameScore += (gameTimer > 8) ? 2 : 1;
+                if (gameScore >= 100) { gameScore = 100; finishActiveGame("🎉 Siz 100 ballga yetib keldingiz! Keyingi o'yinni 24 soatdan keyin davom ettirasiz."); return; }
+                document.getElementById('game3-score').innerText = gameScore; nextGame3Round();
+            } else finishActiveGame("❌ Xato rasmni bosdingiz!");
+        }
+
+        function finishActiveGame(reason) {
+            isGameActive = false; clearInterval(gameInterval);
+            const now = Date.now();
+            localStorage.setItem(`lastGame${activeGameType}_${currentStudent.id}`, now.toString());
+            showRewardCelebration(gameScore>=100?"🏆 100 Ballga Yetdingiz!":"O'yin tugadi! 🎮", `+${gameScore} 🎯 Ball`, reason, gameScore>=100?"100":"🎯", gameScore>=20);
+            safeUpdateDB(data => {
+                const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                if (s) {
+                    s.points = (s.points || 0) + gameScore;
+                    if (activeGameType===1) s.lastGamePlayed = now;
+                    else if (activeGameType===2) s.lastGame2Played = now;
+                    else s.lastGame3Played = now;
+                    if (s.gameKeys && s.gameKeys[activeGameType]) s.gameKeys[activeGameType] = 0; // Kalit ishlatildi
+                }
+            }).then(() => showGamesHub()).catch(() => showGamesHub());
+        }
     </script>
 </body>
 </html>
