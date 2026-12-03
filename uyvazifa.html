@@ -42,7 +42,7 @@
             background-color: var(--bg-main); 
             margin: 0; padding: 0; color: var(--text-main); 
             font-size: 16px; overflow-x: hidden;
-            transition: background-color 0.25s, color 0.25s;
+            transition: background-color 0.2s, color 0.2s;
         }
 
         .auth-container { 
@@ -60,13 +60,13 @@
         h2 { color: var(--text-main); font-weight: 800; font-size: 22px; margin: 14px 0 10px; }
         h3 { color: var(--accent); font-weight: 800; font-size: 20px; margin-bottom: 14px; }
 
-        @keyframes fadeInSlide { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes pulseGlow { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
-        @keyframes popScale { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-        @keyframes coinSpin { 0% { transform: rotateY(0deg) scale(1); } 50% { transform: rotateY(180deg) scale(1.15); } 100% { transform: rotateY(360deg) scale(1); } }
-        @keyframes coinFall { 0% { transform: translateY(-10vh) rotate(0deg) scale(0.8); opacity: 1; } 100% { transform: translateY(105vh) rotate(720deg) scale(1.1); opacity: 0; } }
+        @keyframes popScale { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.05); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes coinSpin { 0% { transform: rotateY(0deg) scale(1); } 50% { transform: rotateY(180deg) scale(1.12); } 100% { transform: rotateY(360deg) scale(1); } }
+        @keyframes coinFall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(720deg); opacity: 0; } }
 
-        .tab-view { display: none; padding: 16px; animation: fadeInSlide 0.25s ease-out; }
+        .tab-view { display: none; padding: 16px; animation: fadeInSlide 0.2s ease-out; }
         .tab-view.active { display: block; }
 
         /* --- TOPBAR --- */
@@ -178,22 +178,6 @@
         .lesson-card-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 10px; border-radius: 18px; font-size: 17px; font-weight: 800; }
         .lesson-card-btn small { font-size: 12px; font-weight: 700; opacity: 0.94; margin-top: 4px; }
 
-        /* --- WHEEL OF FORTUNE (BARABAN) --- */
-        .wheel-container {
-            position: relative; width: 280px; height: 280px; margin: 16px auto;
-        }
-        .wheel-pointer {
-            position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
-            width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent;
-            border-top: 28px solid #ef4444; z-index: 10; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.3));
-        }
-        #wheel-canvas {
-            width: 280px; height: 280px; border-radius: 50%;
-            box-shadow: 0 10px 28px rgba(99, 102, 241, 0.35);
-            border: 6px solid #fbbf24;
-            transition: transform 4.5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
-        }
-
         /* --- LISTS & INPUTS --- */
         .panel-section { display: none; margin-top: 10px; }
         ul { list-style: none; padding: 0; text-align: left; margin: 0; }
@@ -212,14 +196,6 @@
         }
         input:focus, select:focus { border-color: var(--accent); }
 
-        .lb-user { display: flex; align-items: center; gap: 10px; }
-        .lb-avatar {
-            width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
-            background: var(--bg-subtle); display: flex; align-items: center; justify-content: center;
-            font-size: 20px; border: 2px solid #f59e0b; flex-shrink: 0; overflow: hidden;
-        }
-        .lb-avatar img { width: 100%; height: 100%; object-fit: cover; }
-
         .profile-card {
             background: var(--bg-card); border-radius: 24px; padding: 20px 16px;
             text-align: center; box-shadow: var(--shadow-card); margin-bottom: 14px;
@@ -231,14 +207,11 @@
             padding: 16px 18px; border-radius: 18px; font-size: 17px; font-weight: 800;
             margin-bottom: 10px; box-shadow: var(--shadow-card); width: 100%; text-align: left;
         }
-        .avatar-wrapper {
-            width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 10px;
-            position: relative; border: 4px solid #f59e0b; overflow: hidden;
-            background: var(--bg-subtle); display: flex; align-items: center; justify-content: center;
-            font-size: 40px; cursor: pointer;
+        .avatar-circle {
+            width: 82px; height: 82px; border-radius: 50%; margin: 0 auto 10px;
+            border: 4px solid #f59e0b; background: var(--bg-subtle);
+            display: flex; align-items: center; justify-content: center; font-size: 40px;
         }
-        .avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
-        .avatar-edit-badge { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; padding: 3px 0; font-weight: 800; }
 
         .social-link-btn {
             display: flex; align-items: center; justify-content: space-between;
@@ -288,7 +261,7 @@
         /* --- MODALS --- */
         #loading-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-main); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2000; font-size: 20px; color: var(--accent); font-weight: 900; }
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 1500; padding: 18px; }
-        .modal-card { background: var(--bg-card); color: var(--text-main); width: 100%; max-width: 440px; border-radius: 26px; padding: 22px; max-height: 85vh; overflow-y: auto; text-align: left; animation: popScale 0.28s ease-out; position: relative; border: 1px solid var(--border-color); }
+        .modal-card { background: var(--bg-card); color: var(--text-main); width: 100%; max-width: 440px; border-radius: 26px; padding: 22px; max-height: 85vh; overflow-y: auto; text-align: left; animation: popScale 0.25s ease-out; position: relative; border: 1px solid var(--border-color); }
 
         .reward-modal-card {
             background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
@@ -311,7 +284,7 @@
 </head>
 <body>
 
-    <div id="loading-screen"><div>Platforma yuklanmoqda... ⏳</div></div>
+    <div id="loading-screen"><div>Yuklanmoqda... ⏳</div></div>
 
     <!-- 🪙 SOVG'A VA OLTIN TANGA ANIMATSIYA MODALI -->
     <div id="reward-modal" class="modal-overlay" onclick="closeRewardModal()">
@@ -324,58 +297,34 @@
         </div>
     </div>
 
-    <!-- 🎡 OMAD BARABANI MODALI -->
-    <div id="wheel-modal" class="modal-overlay" onclick="closeWheelModal()">
-        <div class="modal-card" onclick="event.stopPropagation()" style="text-align:center;">
-            <h2 style="margin-top:0; color:#6366f1;">🎡 Kunlik Omad Barabani</h2>
-            <p style="font-size:14px; color:var(--text-muted); margin-top:-6px;">Har kuni 1 marta aylantiring: 🪙 Coinlar yoki 🔑 6 soatlik o'yin kalitlarini yuting!</p>
-            <div class="wheel-container">
-                <div class="wheel-pointer"></div>
-                <canvas id="wheel-canvas" width="280" height="280"></canvas>
-            </div>
-            <button id="spin-wheel-btn" class="admin-btn" onclick="spinWheel()">🎯 Aylantirish!</button>
-            <button class="back-btn" onclick="closeWheelModal()">Yopish</button>
-        </div>
-    </div>
-
     <!-- 🔔 XABARNOMALAR MODALI -->
-    <div id="notif-modal" class="modal-overlay" onclick="closeNotifModal()">
+    <div id="notif-modal" class="modal-overlay" onclick="closeModalById('notif-modal')">
         <div class="modal-card" onclick="event.stopPropagation()">
             <h2 style="margin-top:0; text-align:center;">🔔 Yangi xabarlar</h2>
             <ul id="notif-list"></ul>
-            <button class="back-btn" onclick="closeNotifModal()">Yopish</button>
-        </div>
-    </div>
-
-    <!-- 🖼️ RASM KO'RISH MODALI -->
-    <div id="photo-modal" class="modal-overlay" onclick="document.getElementById('photo-modal').style.display='none'">
-        <div class="modal-card" onclick="event.stopPropagation()" style="text-align:center;">
-            <h3 style="margin-top:0;">📷 Yuklangan rasm</h3>
-            <img id="photo-modal-img" src="" style="width:100%; border-radius:14px; margin-bottom:12px;">
-            <button class="back-btn" onclick="document.getElementById('photo-modal').style.display='none'">Yopish</button>
+            <button class="back-btn" onclick="closeModalById('notif-modal')">Yopish</button>
         </div>
     </div>
 
     <!-- 🏆 REYTING MODALI -->
-    <div id="student-leaderboard-modal" class="modal-overlay" onclick="closeStudentLeaderboardModal()">
+    <div id="student-leaderboard-modal" class="modal-overlay" onclick="closeModalById('student-leaderboard-modal')">
         <div class="modal-card" onclick="event.stopPropagation()">
             <h2 style="margin-top:0; text-align:center; color:#d97706;">🏆 Chempionlar Ro'yxati</h2>
             <ul id="leaderboard-list"></ul>
-            <button class="back-btn" onclick="closeStudentLeaderboardModal()">Yopish</button>
+            <button class="back-btn" onclick="closeModalById('student-leaderboard-modal')">Yopish</button>
         </div>
     </div>
 
-    <!-- 📜 ADMIN: O'QUVCHI TARIXI MODALI -->
-    <div id="history-modal" class="modal-overlay" onclick="closeHistoryModal()">
+    <!-- 📜 ADMIN: O'QUVCHI MA'LUMOTLARI MODALI -->
+    <div id="student-info-modal" class="modal-overlay" onclick="closeModalById('student-info-modal')">
         <div class="modal-card" onclick="event.stopPropagation()">
-            <h3 id="modal-student-name" style="margin-top:0;">O'quvchi tarixi</h3>
-            <div id="modal-student-info" style="font-size:14px; color:var(--text-muted); margin-bottom:12px; line-height:1.5;"></div>
-            <ul id="modal-history-list"></ul>
-            <button class="back-btn" onclick="closeHistoryModal()">Yopish</button>
+            <h3 id="modal-student-name" style="margin-top:0;">O'quvchi ma'lumotlari</h3>
+            <div id="modal-student-info" style="font-size:15px; color:var(--text-main); margin-bottom:12px; line-height:1.6;"></div>
+            <button class="back-btn" onclick="closeModalById('student-info-modal')">Yopish</button>
         </div>
     </div>
 
-    <!-- PROFIL ICHKI MODALLARI (TARTIBLI TUGMALAR UCHUN) -->
+    <!-- PROFIL ICHKI MODALLARI -->
     <div id="prof-info-modal" class="modal-overlay" onclick="closeModalById('prof-info-modal')">
         <div class="modal-card" onclick="event.stopPropagation()">
             <h3 style="margin-top:0;">📋 Shaxsiy ma'lumotlarim</h3>
@@ -418,28 +367,13 @@
         </div>
     </div>
 
-    <div id="prof-history-modal" class="modal-overlay" onclick="closeModalById('prof-history-modal')">
-        <div class="modal-card" onclick="event.stopPropagation()">
-            <h3 style="margin-top:0;">📜 Coinlar tarixi</h3>
-            <ul id="history-list"></ul>
-            <button class="back-btn" onclick="closeModalById('prof-history-modal')">Yopish</button>
-        </div>
-    </div>
-
-    <!-- 💳 OYLIK TO'LOV QULFI OYNASI -->
+    <!-- 💳 OYLIK TO'LOV QULFI OYNASI (Rasmsiz, tez) -->
     <div class="auth-container" id="payment-lock-screen" style="display:none;">
         <div style="font-size:60px; margin-bottom:10px;">🔒</div>
         <h1 style="color:#dc2626; margin-top:0;">Oylik to'lovingiz yakunlandi!</h1>
-        <p id="payment-lock-msg" style="font-size:17px; font-weight:700; line-height:1.5; margin-bottom:18px;"></p>
-        
-        <div style="background:var(--bg-subtle); padding:16px; border-radius:18px; margin-bottom:16px; text-align:left;">
-            <label style="font-weight:800; font-size:15px; display:block; margin-bottom:8px;">📷 Chekni rasmga olib shu yerga yuboring:</label>
-            <input type="file" id="receipt-upload-input" accept="image/*" onchange="handleReceiptUpload(event)">
-            <div id="receipt-upload-status" style="font-size:14px; font-weight:800; color:#10b981; margin-top:6px;"></div>
-        </div>
-
+        <p id="payment-lock-msg" style="font-size:17px; font-weight:700; line-height:1.5; margin-bottom:20px;"></p>
         <a href="https://t.me/Akmalmaths" target="_blank" class="social-link-btn" style="background:linear-gradient(135deg, #229ED9, #0088cc); justify-content:center;">
-            ✈️ Yoki @Akmalmaths profiliga yuborish
+            ✈️ Chekni @Akmalmaths profiliga yuborish
         </a>
         <button class="back-btn" onclick="logoutStudent()">Chiqish</button>
     </div>
@@ -478,17 +412,18 @@
         
         <div id="admin-menu" class="btn-grid">
             <button class="feature-btn" onclick="showAdminSection('students-management')">👥 O'quvchilar va Parollar</button>
-            <button class="gift-btn" id="admin-payments-btn" onclick="showAdminSection('payments-panel')">💳 Oylik to'lovlar va Karta</button>
+            <button class="gift-btn" onclick="showAdminSection('payments-panel')">💳 Oylik to'lovlar va Karta</button>
             <button class="admin-btn" id="admin-bday-req-btn" onclick="showAdminSection('bday-requests-panel')">🎂 Tug'ilgan kun so'rovlari (0)</button>
             <button class="feature-btn" onclick="showAdminSection('homework-upload')">📝 Uyga vazifa yuklash / jarima</button>
             <button class="feature-btn" onclick="showAdminSection('video-upload')">🎬 Video yuklash / o'chirish</button>
             <button class="feature-btn" onclick="showAdminSection('coin-management')">🪙 Coin berish / olish (Sinf/O'quvchi)</button>
             <button class="feature-btn" onclick="showAdminSection('hw-status-panel')">📊 Uy vazifasi nazorati</button>
             <button class="feature-btn" onclick="openAdminLeaderboard()">🏆 Umumiy Reyting</button>
+            <button class="class-btn" onclick="cleanHeavyDatabaseData()">⚡ Bazani tozalash (Tezlashtirish)</button>
             <button class="back-btn" onclick="goBack('class-selection')">Chiqish</button>
         </div>
 
-        <!-- 3.0 Oylik to'lovlar boshqaruvi -->
+        <!-- Oylik to'lovlar boshqaruvi -->
         <div id="payments-panel" class="panel-section">
             <h3>💳 Oylik to'lovlar sozlamasi</h3>
             <div class="add-student-form" style="text-align:left;">
@@ -498,7 +433,7 @@
                 <input type="text" id="admin-price-input" placeholder="100 000 so'm">
                 <button class="feature-btn" onclick="savePaymentSettings()">💾 Karta va Narxni saqlash</button>
             </div>
-            <h4>📩 Chek yuborganlar va O'quvchilar to'lov holati:</h4>
+            <h4>O'quvchilar to'lov holati:</h4>
             <select id="pay-filter-grade" onchange="renderPaymentsList()">
                 <option value="all">Barcha sinflar</option>
                 <option value="2">2-sinf</option><option value="3">3-sinf</option>
@@ -532,7 +467,7 @@
             <button class="back-btn" onclick="closeAdminSection()">Ortga</button>
         </div>
 
-        <!-- Uyga vazifa yuklash -->
+        <!-- Uyga vazifa yuklash (Rasmsiz, tez) -->
         <div id="homework-upload" class="panel-section">
             <h3>📝 Uyga vazifa yuklash</h3>
             <div style="background: var(--bg-subtle); padding: 14px; border-radius: 16px; margin-bottom: 14px;">
@@ -602,7 +537,7 @@
             <button class="back-btn" onclick="closeAdminSection()">Ortga</button>
         </div>
 
-        <!-- Coin boshqaruvi (Sinf yoki O'quvchi) -->
+        <!-- Coin boshqaruvi -->
         <div id="coin-management" class="panel-section">
             <h3>🪙 Coin berish / olish</h3>
             <select id="coin-grade-select" onchange="loadStudentsForCoinAdmin()">
@@ -618,7 +553,6 @@
                 <option value="take">➖ Coin olib tashlash</option>
             </select>
             <input type="number" id="coin-amount" placeholder="Coin miqdori...">
-            <input type="text" id="coin-reason" placeholder="Sababi...">
             <button class="feature-btn" onclick="manageCoins()">Bajarish</button>
             <button class="back-btn" onclick="closeAdminSection()">Ortga</button>
         </div>
@@ -683,10 +617,8 @@
         <div id="tab-asosiy" class="tab-view active">
             <h2 id="welcome-msg" style="margin-top: 4px; margin-bottom: 14px;">Salom! 👋</h2>
 
-            <!-- To'lov yaqinlashgani haqida eslatma -->
             <div id="payment-warning-banner" class="pay-warn-banner" style="display:none;"></div>
 
-            <!-- Yangi dars xabari -->
             <div id="home-notif-banner" style="display:none; background:linear-gradient(135deg, #0ea5e9, #2563eb); color:#fff; padding:12px 16px; border-radius:16px; margin-bottom:14px; cursor:pointer; font-weight:800; font-size:15px; text-align:left;" onclick="openNotifModal()">
                 🔔 <span id="home-notif-text">Yangi dars yuklandi!</span>
             </div>
@@ -711,17 +643,6 @@
                 <div class="trophy-decor">🏆</div>
             </div>
 
-            <!-- OMAD BARABANI KARTOCHKASI (Kunlik coin o'rniga) -->
-            <div class="bento-card" style="min-height: auto; margin-bottom: 18px; background: linear-gradient(135deg, #eef2ff, #e0e7ff); border: 2px solid #818cf8;" onclick="openWheelModal()">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <div>
-                        <div style="font-weight:900; font-size:18px; color:#3730a3;">🎡 Kunlik Omad Barabani</div>
-                        <div id="wheel-status-text" style="font-size:14px; font-weight:700; color:#4338ca; margin-top:4px;">Aylantiring: 🪙 Coin yoki 🔑 O'yin kaliti yuting!</div>
-                    </div>
-                    <div style="font-size:40px;">🎡</div>
-                </div>
-            </div>
-
             <h2 style="margin:0 0 10px; font-size:19px;">Qo'shimcha bo'limlar</h2>
             <div class="quick-grid-3">
                 <div class="quick-item" onclick="switchBottomTab('oyinlar')">
@@ -732,14 +653,14 @@
                     <div class="quick-circle" style="background:#e0f2fe; color:#0284c7;">🥇</div>
                     <div class="quick-label">Reyting</div>
                 </div>
-                <div class="quick-item" onclick="openModalById('prof-history-modal')">
-                    <div class="quick-circle" style="background:#fef3c7; color:#d97706;">📜</div>
-                    <div class="quick-label">Coin tarixi</div>
+                <div class="quick-item" onclick="switchBottomTab('profil')">
+                    <div class="quick-circle" style="background:#fef3c7; color:#d97706;">👤</div>
+                    <div class="quick-label">Profil</div>
                 </div>
             </div>
         </div>
 
-        <!-- TAB 2: VAZIFA (UYGA VAZIFALAR) -->
+        <!-- TAB 2: VAZIFA -->
         <div id="tab-missiya" class="tab-view">
             <div id="hw-months-box">
                 <h3 style="margin-top:0; color:#d97706;">📝 Uyga vazifalar — Oyni tanlang</h3>
@@ -753,11 +674,6 @@
             <div id="homework-work-box" style="display:none;">
                 <h3 id="hw-current-title" style="color:#d97706;">📝 Uyga vazifa</h3>
                 <div id="homework-questions-area"></div>
-                <div id="student-hw-photo-box" style="display:none; background:var(--bg-card); padding:14px; border-radius:16px; margin-bottom:14px; border:1px dashed #3b82f6; text-align:left;">
-                    <label style="font-weight:800; font-size:14px; display:block; margin-bottom:8px;">📷 Daftaringiz rasmini biriktirish (ixtiyoriy):</label>
-                    <input type="file" id="student-hw-photo-input" accept="image/*" onchange="handleStudentHwPhoto(event)">
-                    <img id="student-hw-photo-preview" src="" style="display:none; width:100%; border-radius:12px; margin-top:8px;">
-                </div>
                 <button class="feature-btn" id="submit-hw-btn" style="display:none;" onclick="submitHomework()">✅ Javoblarni jo'natish</button>
                 <button class="back-btn" onclick="openHwMonthLessons(selectedHwMonth)">⬅️ Darslarga qaytish</button>
             </div>
@@ -784,7 +700,7 @@
             </div>
         </div>
 
-        <!-- TAB 4: O'YINLAR (HAFTALIK JADVAL + 06:00-23:00 + KALITLAR) -->
+        <!-- TAB 4: O'YINLAR -->
         <div id="tab-oyinlar" class="tab-view">
             <div id="games-hub">
                 <h2 style="margin-top:0;">🎮 Qiziqarli O'yinlar</h2>
@@ -800,7 +716,6 @@
                     <button class="gift-btn" onclick="exchangePointsToCoins()" style="padding:12px; font-size:16px;">🔄 100 ballni 1 Coinga almashtirish</button>
                 </div>
 
-                <!-- 1-O'YIN -->
                 <div class="profile-card" style="text-align:left; display:flex; flex-direction:column; gap:10px;">
                     <div style="display:flex; align-items:center; gap:12px;">
                         <div style="font-size:34px; background:#dcfce7; width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center;">🧮</div>
@@ -812,7 +727,6 @@
                     <button id="btn-play-game-1" class="feature-btn" onclick="checkAndStartGame(1)">▶️ O'ynash</button>
                 </div>
 
-                <!-- 2-O'YIN -->
                 <div class="profile-card" style="text-align:left; display:flex; flex-direction:column; gap:10px;">
                     <div style="display:flex; align-items:center; gap:12px;">
                         <div style="font-size:34px; background:#fef3c7; width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center;">⚖️</div>
@@ -824,7 +738,6 @@
                     <button id="btn-play-game-2" class="admin-btn" onclick="checkAndStartGame(2)">▶️ O'ynash</button>
                 </div>
 
-                <!-- 3-O'YIN -->
                 <div class="profile-card" style="text-align:left; display:flex; flex-direction:column; gap:10px;">
                     <div style="display:flex; align-items:center; gap:12px;">
                         <div style="font-size:34px; background:#fce7f3; width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center;">🔍</div>
@@ -837,7 +750,6 @@
                 </div>
             </div>
 
-            <!-- 1-O'YIN -->
             <div id="math-game-1-play" style="display:none;">
                 <div class="score-board"><span class="warning-text">⚡ Xatosiz rejim!</span><span class="point-text">🎯 Ball: <span id="game1-score">0</span> / 100</span></div>
                 <div class="timer">⏳ <span id="game1-timer">25</span> s</div>
@@ -845,7 +757,6 @@
                 <div class="options-grid" id="game1-options"></div>
             </div>
 
-            <!-- 2-O'YIN -->
             <div id="math-game-2-play" style="display:none;">
                 <div class="score-board"><span class="warning-text">⚖️ Taqqoslash!</span><span class="point-text">🎯 Ball: <span id="game2-score">0</span> / 100</span></div>
                 <div class="timer">⏳ <span id="game2-timer">25</span> s</div>
@@ -861,7 +772,6 @@
                 </div>
             </div>
 
-            <!-- 3-O'YIN -->
             <div id="math-game-3-play" style="display:none;">
                 <div class="score-board"><span class="warning-text">🔍 Diqqat!</span><span class="point-text">🎯 Ball: <span id="game3-score">0</span> / 100</span></div>
                 <div class="timer">⏳ <span id="game3-timer">15</span> s</div>
@@ -869,15 +779,10 @@
             </div>
         </div>
 
-        <!-- TAB 5: TARTIBLI PROFIL -->
+        <!-- TAB 5: TARTIBLI PROFIL (Rasmsiz va Tarixsiz) -->
         <div id="tab-profil" class="tab-view">
             <div class="profile-card">
-                <input type="file" id="avatar-upload-input" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
-                <div class="avatar-wrapper" onclick="document.getElementById('avatar-upload-input').click()">
-                    <img id="profile-avatar-img" src="" style="display:none;" alt="Avatar">
-                    <span id="profile-avatar-placeholder">👦</span>
-                    <div class="avatar-edit-badge">📷 Rasm</div>
-                </div>
+                <div class="avatar-circle">👦</div>
                 <h2 id="profile-name" style="margin:6px 0 2px;">O'quvchi Ismi</h2>
                 <div id="profile-grade" style="color:var(--text-muted); font-weight:700; font-size:15px; margin-bottom:14px;">4-sinf o'quvchisi</div>
 
@@ -892,7 +797,6 @@
                     </div>
                 </div>
 
-                <!-- Lotin / Кирилл tanlovi -->
                 <div class="grid-2col" style="margin-bottom:8px;">
                     <button id="btn-script-lat" onclick="setScriptMode('lat')" style="padding:10px; font-size:14px; background:#6366f1;">🇺🇿 Lotin</button>
                     <button id="btn-script-cyr" onclick="setScriptMode('cyr')" style="padding:10px; font-size:14px; background:#94a3b8;">🇺🇿 Кирилл</button>
@@ -900,16 +804,14 @@
                 <button class="refresh-btn" onclick="manualRefreshData()" style="width:100%;">🔄 Ma'lumotlarni yangilash</button>
             </div>
 
-            <!-- Tartibli tugmalar -->
             <button class="profile-menu-btn" onclick="openModalById('prof-info-modal')"><span>📋 Shaxsiy ma'lumotlar</span><span>❯</span></button>
             <button class="profile-menu-btn" onclick="openModalById('prof-bday-modal')"><span>🎂 Tug'ilgan kunim</span><span>❯</span></button>
-            <button class="profile-menu-btn" onclick="openModalById('prof-history-modal')"><span>📜 Coinlar tarixi</span><span>❯</span></button>
             <button class="profile-menu-btn" onclick="openModalById('prof-social-modal')"><span>📢 Obuna bo'lish va Bog'lanish</span><span>❯</span></button>
 
             <button class="back-btn" onclick="logoutStudent()" style="margin-top:16px; background:#fee2e2; color:#b91c1c; box-shadow:none;">🚪 Profildan chiqish</button>
         </div>
 
-        <!-- PASTKI NAVIGATSIYA: ASOSIY | VAZIFA | VIDEOLAR | O'YINLAR | PROFIL -->
+        <!-- PASTKI NAVIGATSIYA -->
         <div class="bottom-navbar">
             <button class="nav-tab active" data-tab="asosiy" onclick="switchBottomTab('asosiy')">
                 <svg viewBox="0 0 24 24"><path d="M12 3L4 9v12h5v-7h6v7h5V9z"/></svg>
@@ -951,7 +853,7 @@
         const db = firebase.firestore();
         const ALL_GRADES = ["2", "3", "4", "5"];
 
-        // --- LOTIN / KIRILL TRANSLITERATOR ---
+        // --- LOTIN / KIRILL ---
         let currentScript = localStorage.getItem('scriptMode') || 'lat';
         function latToCyr(str) {
             if (!str) return str;
@@ -961,13 +863,12 @@
                 ["Sh","Ш"],["SH","Ш"],["sh","ш"],["Ch","Ч"],["CH","Ч"],["ch","ч"],
                 ["Ya","Я"],["YA","Я"],["ya","я"],["Yo","Ё"],["YO","Ё"],["yo","ё"],
                 ["Yu","Ю"],["YU","Ю"],["yu","ю"],["Ye","Е"],["YE","Е"],["ye","е"],
-                ["Ts","Ц"],["ts","ц"],["A","А"],["a","а"],["B","Б"],["b","б"],["D","Д"],["d","д"],
-                ["E","Е"],["e","е"],["F","Ф"],["f","ф"],["G","Г"],["g","г"],["H","Ҳ"],["h","ҳ"],
-                ["I","И"],["i","и"],["J","Ж"],["j","ж"],["K","К"],["k","к"],["L","Л"],["l","л"],
-                ["M","М"],["m","м"],["N","Н"],["n","н"],["O","О"],["o","о"],["P","П"],["p","п"],
-                ["Q","Қ"],["q","қ"],["R","Р"],["r","р"],["S","С"],["s","с"],["T","Т"],["t","т"],
-                ["U","У"],["u","у"],["V","В"],["v","в"],["X","Х"],["x","х"],["Y","Й"],["y","й"],
-                ["Z","З"],["z","з"],["'","ъ"]
+                ["A","А"],["a","а"],["B","Б"],["b","б"],["D","Д"],["d","д"],["E","Е"],["e","е"],
+                ["F","Ф"],["f","ф"],["G","Г"],["g","г"],["H","Ҳ"],["h","ҳ"],["I","И"],["i","и"],
+                ["J","Ж"],["j","ж"],["K","К"],["k","к"],["L","Л"],["l","л"],["M","М"],["m","м"],
+                ["N","Н"],["n","н"],["O","О"],["o","о"],["P","П"],["p","п"],["Q","Қ"],["q","қ"],
+                ["R","Р"],["r","р"],["S","С"],["s","с"],["T","Т"],["t","т"],["U","У"],["u","у"],
+                ["V","В"],["v","в"],["X","Х"],["x","х"],["Y","Й"],["y","й"],["Z","З"],["z","з"],["'","ъ"]
             ];
             pairs.forEach(([l, c]) => { s = s.split(l).join(c); });
             return s;
@@ -989,7 +890,6 @@
                 node.nodeValue = currentScript === 'cyr' ? latToCyr(node._origText) : node._origText;
             }
         }
-
         function setScriptMode(mode) {
             currentScript = mode;
             localStorage.setItem('scriptMode', mode);
@@ -997,7 +897,7 @@
             else applyScriptToDOM();
         }
 
-        // --- KUN VA TUN REJIMI ---
+        // --- KUN VA TUN ---
         function applySavedTheme() {
             const mode = localStorage.getItem('themeMode') || 'light';
             document.body.classList.toggle('dark-mode', mode === 'dark');
@@ -1040,13 +940,13 @@
         }
 
         function triggerCoinShower() {
-            const emojis = ['🪙', '✨', '🎉', '💰', '🪙'];
-            for (let i = 0; i < 24; i++) {
+            const emojis = ['🪙', '✨', '🎉', '💰'];
+            for (let i = 0; i < 20; i++) {
                 const d = document.createElement('div'); d.className = 'falling-coin';
                 d.innerText = emojis[i % emojis.length]; d.style.left = Math.random() * 94 + 'vw';
-                d.style.animationDuration = (1.2 + Math.random() * 1.1) + 's';
-                d.style.animationDelay = (Math.random() * 0.35) + 's';
-                document.body.appendChild(d); setTimeout(() => d.remove(), 2700);
+                d.style.animationDuration = (1.1 + Math.random() * 1.0) + 's';
+                d.style.animationDelay = (Math.random() * 0.3) + 's';
+                document.body.appendChild(d); setTimeout(() => d.remove(), 2400);
             }
         }
 
@@ -1073,7 +973,7 @@
 
         let currentGrade = null, currentStudent = null;
         let selectedHwMonth = 1, selectedVidMonth = 1, activeLessonIndex = null;
-        let pendingStudentHwPhoto = "", uploadHwTargets = [], uploadVidTargets = [];
+        let uploadHwTargets = [], uploadVidTargets = [];
 
         function initAdminMonthSelects() {
             document.querySelectorAll('.dynamic-month-select').forEach(sel => {
@@ -1117,25 +1017,51 @@
             return Math.max(hMax, vMax) + 1;
         }
 
-        function compressImageFile(file, maxSize, quality, cb) {
-            const reader = new FileReader();
-            reader.onload = e => {
-                const img = new Image();
-                img.onload = () => {
-                    const c = document.createElement('canvas');
-                    let w = img.width, h = img.height;
-                    if (w > h) { if (w > maxSize) { h *= maxSize/w; w = maxSize; } }
-                    else { if (h > maxSize) { w *= maxSize/h; h = maxSize; } }
-                    c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
-                    cb(c.toDataURL('image/jpeg', quality));
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
+        // Baza hajmini kichraytirish (eski rasmlar va tarixlarni tozalash)
+        function stripHeavyFields(data) {
+            ALL_GRADES.forEach(g => {
+                (data.students?.[g] || []).forEach(s => {
+                    delete s.avatar;
+                    delete s.history;
+                    delete s.pendingPaymentReceipt;
+                    delete s.gameKeys;
+                    delete s.lastWheelSpin;
+                    if (s.homeworkResults) {
+                        Object.keys(s.homeworkResults).forEach(k => {
+                            if (s.homeworkResults[k]) delete s.homeworkResults[k].studentPhoto;
+                        });
+                    }
+                });
+                const hws = data.homeworks?.[g] || {};
+                Object.keys(hws).forEach(k => {
+                    if (hws[k]?.questions) {
+                        hws[k].questions.forEach(q => delete q.image);
+                    }
+                });
+            });
         }
 
-        // --- BAZADAN YUKLASH ---
+        function cleanHeavyDatabaseData() {
+            if (!confirm("Bazadagi eski rasmlar va tarixlar o'chirilib, sayt tezlashtiriladi. O'quvchilar, coinlar va darslar o'chmaydi. Davom etamizmi?")) return;
+            safeUpdateDB(data => {
+                stripHeavyFields(data);
+            }).then(() => alert("Baza muvaffaqiyatli tozalandi! Endi sayt juda tez ishlaydi ⚡")).catch(()=>{});
+        }
+
+        // --- TEZKOR YUKLASH (Avval keshdan darhol ochadi, keyin bazadan yangilaydi) ---
         async function loadInitialData(isManual = false) {
+            if (!isManual) {
+                const cached = localStorage.getItem('cachedPlatformData');
+                if (cached) {
+                    try {
+                        platformData = JSON.parse(cached);
+                        document.getElementById('loading-screen').style.display = 'none';
+                        updateAdminBadges();
+                        checkAutoLogin();
+                    } catch(e) {}
+                }
+            }
+
             try {
                 const doc = await docRef.get();
                 if (doc.exists) {
@@ -1150,8 +1076,7 @@
                 }
                 if (isManual) showRewardCelebration("Yangilandi!", "✅ Tayyor", "Ma'lumotlar yangilandi.", "🔄", false);
             } catch (e) {
-                const cached = localStorage.getItem('cachedPlatformData');
-                if (cached) platformData = JSON.parse(cached);
+                console.warn("Baza o'qishda xatolik:", e);
             }
 
             document.getElementById('loading-screen').style.display = 'none';
@@ -1171,7 +1096,7 @@
         }
 
         function manualRefreshData() { loadInitialData(true); }
-        window.onload = () => { resetHwQuestionContainer(); drawWheel(); loadInitialData(false); };
+        window.onload = () => { resetHwQuestionContainer(); loadInitialData(false); };
 
         async function safeUpdateDB(cb) {
             try {
@@ -1185,7 +1110,8 @@
                 if(!sData.settings) sData.settings = { cardNumber: "8600 **** **** ****", monthlyPrice: "100 000 so'm" };
 
                 cb(sData);
-                if (sData.notifications.length > 25) sData.notifications = sData.notifications.slice(-25);
+                stripHeavyFields(sData);
+                if (sData.notifications.length > 20) sData.notifications = sData.notifications.slice(-20);
 
                 const clean = JSON.parse(JSON.stringify(sData));
                 await docRef.set(clean);
@@ -1201,7 +1127,7 @@
                 if (document.getElementById('payments-panel').style.display === 'block') renderPaymentsList();
                 if (document.getElementById('bday-requests-panel').style.display === 'block') renderBdayRequests();
             } catch (e) {
-                alert("Saqlashda xatolik: internet yoki Firebase limitini tekshiring.");
+                alert("Saqlashda xatolik: internetni tekshiring.");
                 throw e;
             }
         }
@@ -1255,33 +1181,24 @@
         }
 
         function updateAdminBadges() {
-            let bCount = 0, pCount = 0;
-            ALL_GRADES.forEach(g => {
-                (platformData.students[g] || []).forEach(s => {
-                    if (s.pendingBirthday) bCount++;
-                    if (s.pendingPaymentReceipt) pCount++;
-                });
-            });
+            let bCount = 0;
+            ALL_GRADES.forEach(g => (platformData.students[g] || []).forEach(s => { if (s.pendingBirthday) bCount++; }));
             const bBtn = document.getElementById('admin-bday-req-btn');
             if (bBtn) bBtn.innerText = `🎂 Tug'ilgan kun so'rovlari (${bCount})`;
-            const pBtn = document.getElementById('admin-payments-btn');
-            if (pBtn) pBtn.innerText = `💳 Oylik to'lovlar va Karta ${pCount > 0 ? '(' + pCount + ' chek!)' : ''}`;
         }
 
-        // --- OYLIK TO'LOVLAR BOSHQARUVI ---
+        // --- OYLIK TO'LOVLAR ---
         function savePaymentSettings() {
             const card = document.getElementById('admin-card-input').value.trim();
             const price = document.getElementById('admin-price-input').value.trim();
             if (!card || !price) return alert("Karta va narxni kiriting!");
-            safeUpdateDB(data => {
-                data.settings = { cardNumber: card, monthlyPrice: price };
-            }).then(() => alert("Karta va narx saqlandi! ✅")).catch(()=>{});
+            safeUpdateDB(data => { data.settings = { cardNumber: card, monthlyPrice: price }; })
+            .then(() => alert("Karta va narx saqlandi! ✅")).catch(()=>{});
         }
 
         function renderPaymentsList() {
             const filterG = document.getElementById('pay-filter-grade').value;
-            const list = document.getElementById('admin-payments-list');
-            list.innerHTML = '';
+            const list = document.getElementById('admin-payments-list'); list.innerHTML = '';
             const grades = filterG === 'all' ? ALL_GRADES : [filterG];
 
             grades.forEach(g => {
@@ -1293,17 +1210,12 @@
 
                     let statusBadge = isLocked 
                         ? `<span class="student-status status-blocked">🔒 Tugagan</span>`
-                        : (hasLimit ? `<span class="student-status status-active">✅ ${rem} dars qoldi</span>` : `<span class="student-status status-active">Faol (cheksiz)</span>`);
-
-                    const receiptBtn = s.pendingPaymentReceipt 
-                        ? `<button class="gift-btn" style="width:auto; padding:6px 10px; font-size:12px;" onclick="viewReceiptPhoto('${g}', ${s.id})">🖼️ Chekni ko'rish</button>` 
-                        : '';
+                        : (hasLimit ? `<span class="student-status status-active">✅ ${rem} dars qoldi</span>` : `<span class="student-status status-active">Faol</span>`);
 
                     list.innerHTML += `
                         <li>
                             <div class="li-header"><strong>${s.name} (${g}-sinf)</strong> ${statusBadge}</div>
                             <div class="li-actions">
-                                ${receiptBtn}
                                 <button class="feature-btn" style="width:auto; padding:6px 10px; font-size:12px;" onclick="markStudentPaid('${g}', ${s.id})">✅ To'ladi (+12 dars)</button>
                                 <button class="danger-btn" onclick="markStudentUnpaid('${g}', ${s.id})">🔒 Tugadi</button>
                             </div>
@@ -1312,37 +1224,22 @@
             });
         }
 
-        function viewReceiptPhoto(g, sid) {
-            const s = platformData.students[g]?.find(x => x.id === sid);
-            if (s && s.pendingPaymentReceipt) {
-                document.getElementById('photo-modal-img').src = s.pendingPaymentReceipt;
-                document.getElementById('photo-modal').style.display = 'flex';
-            }
-        }
-
         function markStudentPaid(g, sid) {
             const totalLes = getGradeTotalLessons(g);
             safeUpdateDB(data => {
                 const s = data.students[g].find(x => x.id === sid);
-                if (s) {
-                    s.isBlocked = false;
-                    s.paidUntilLesson = totalLes + 12;
-                    s.pendingPaymentReceipt = "";
-                }
-            }).then(() => alert("To'lov tasdiqlandi! O'quvchi +12 darsga ochildi. ✅")).catch(()=>{});
+                if (s) { s.isBlocked = false; s.paidUntilLesson = totalLes + 12; }
+            }).then(() => alert("To'lov tasdiqlandi (+12 dars)! ✅")).catch(()=>{});
         }
 
         function markStudentUnpaid(g, sid) {
             safeUpdateDB(data => {
                 const s = data.students[g].find(x => x.id === sid);
-                if (s) {
-                    s.isBlocked = true;
-                    s.paidUntilLesson = getGradeTotalLessons(g);
-                }
-            }).then(() => alert("O'quvchi to'lovi 'Tugadi' deb belgilandi va qulflandi.")).catch(()=>{});
+                if (s) { s.isBlocked = true; s.paidUntilLesson = getGradeTotalLessons(g); }
+            }).then(() => alert("O'quvchi qulflandi.")).catch(()=>{});
         }
 
-        // --- O'QUVCHILAR VA PAROL O'ZGARTIRISH ---
+        // --- O'QUVCHILAR VA PAROLLAR ---
         function addNewStudent() {
             const name = document.getElementById('new-std-name').value.trim();
             const grade = document.getElementById('new-std-grade').value;
@@ -1353,28 +1250,28 @@
             safeUpdateDB(data => {
                 data.students[grade].push({ 
                     id: Date.now(), name, password: pass, coins: 0, points: 0, isBlocked: false,
-                    paidUntilLesson: totalLes + 12, pendingPaymentReceipt: "",
-                    history: [], homeworkResults: {}, penalizedHomeworks: {}, watchedVideos: {},
-                    lastGamePlayed: 0, lastGame2Played: 0, lastGame3Played: 0, gameKeys: {},
-                    lastWheelSpin: "", avatar: "", birthday: "2011-01-01", birthdayConfirmed: false,
+                    paidUntilLesson: totalLes + 12,
+                    homeworkResults: {}, penalizedHomeworks: {}, watchedVideos: {},
+                    lastGamePlayed: 0, lastGame2Played: 0, lastGame3Played: 0,
+                    birthday: "2011-01-01", birthdayConfirmed: false,
                     pendingBirthday: "", lastBirthdayBonusYear: 0, profileInfo: {}
                 });
             }).then(() => {
                 document.getElementById('new-std-name').value = "";
                 document.getElementById('new-std-pass').value = "";
-                alert("O'quvchi qo'shildi (+12 dars avtomatik belgilandi)! ✅");
+                alert("O'quvchi qo'shildi (+12 dars)! ✅");
             }).catch(()=>{});
         }
 
         function changeStudentPassword(grade, studentId) {
             const s = platformData.students[grade]?.find(x => x.id === studentId);
             if (!s) return;
-            const newPass = prompt(`${s.name} uchun yangi parolni kiriting:`, s.password);
+            const newPass = prompt(`${s.name} uchun yangi parol:`, s.password);
             if (newPass && newPass.trim()) {
                 safeUpdateDB(data => {
                     const st = data.students[grade].find(x => x.id === studentId);
                     if (st) st.password = newPass.trim();
-                }).then(() => alert("Parol muvaffaqiyatli o'zgartirildi! 🔑")).catch(()=>{});
+                }).then(() => alert("Parol o'zgartirildi! 🔑")).catch(()=>{});
             }
         }
 
@@ -1461,9 +1358,6 @@
         function createHwQuestionBlockHTML() {
             return `<div class="hw-item">
                 <input type="text" class="hw-q" placeholder="Savol matni...">
-                <input type="file" accept="image/*" onchange="handleAdminHwImg(this)" style="font-size:12px; padding:6px;">
-                <input type="hidden" class="hw-img-data" value="">
-                <img class="hw-img-preview" src="" style="display:none; width:100%; max-height:160px; object-fit:contain; border-radius:10px; margin-bottom:6px;">
                 <div class="grid-2col" style="gap:6px; margin-bottom:6px;">
                     <input type="text" class="hw-opt-a" placeholder="A variant (ixtiyoriy)" style="margin:0; font-size:13px; padding:8px;">
                     <input type="text" class="hw-opt-b" placeholder="B variant" style="margin:0; font-size:13px; padding:8px;">
@@ -1475,11 +1369,6 @@
         }
         function resetHwQuestionContainer() { const c = document.getElementById('hw-questions-container'); if (c) c.innerHTML = createHwQuestionBlockHTML(); }
         function addHwQuestionField() { const w = document.createElement('div'); w.innerHTML = createHwQuestionBlockHTML(); document.getElementById('hw-questions-container').appendChild(w.firstElementChild); }
-        function handleAdminHwImg(el) {
-            const f = el.files[0]; if (!f) return;
-            const p = el.closest('.hw-item');
-            compressImageFile(f, 480, 0.7, url => { p.querySelector('.hw-img-data').value = url; const i = p.querySelector('.hw-img-preview'); i.src = url; i.style.display = 'block'; });
-        }
 
         function renderHwTargets() {
             const d = document.getElementById('hw-targets-display'); d.innerHTML = '';
@@ -1500,11 +1389,10 @@
 
             let qArr = [];
             document.querySelectorAll('#hw-questions-container .hw-item').forEach(item => {
-                const q = item.querySelector('.hw-q').value.trim(), a = item.querySelector('.hw-a').value.trim(), img = item.querySelector('.hw-img-data').value;
+                const q = item.querySelector('.hw-q').value.trim(), a = item.querySelector('.hw-a').value.trim();
                 const opts = ['.hw-opt-a','.hw-opt-b','.hw-opt-c','.hw-opt-d'].map(s => item.querySelector(s).value.trim());
-                if ((q || img) && a) {
-                    const obj = { question: q || "Rasmdagi topshiriqni bajaring:", answer: a };
-                    if (img) obj.image = img;
+                if (q && a) {
+                    const obj = { question: q, answer: a };
                     if (opts.filter(x => x).length >= 2) obj.options = opts;
                     qArr.push(obj);
                 }
@@ -1545,7 +1433,7 @@
             }).then(() => { alert("Video yuklandi! ✅"); uploadVidTargets = []; renderVidTargets(); document.getElementById('vid-link').value = ""; renderAdminExistingUploads('video'); }).catch(()=>{});
         }
 
-        // --- SINF YOKI O'QUVCHI BO'YICHA COIN BERISH/OLISH ---
+        // --- COIN BOSHQARUVI ---
         function loadStudentsForCoinAdmin() {
             const g = document.getElementById('coin-grade-select').value;
             const sel = document.getElementById('coin-student-select');
@@ -1561,19 +1449,14 @@
             const sid = document.getElementById('coin-student-select').value;
             const act = document.getElementById('coin-action-select').value;
             const amt = parseInt(document.getElementById('coin-amount').value);
-            const rsn = document.getElementById('coin-reason').value.trim();
-            if(!g || !sid || !amt || !rsn) return alert("Barcha maydonlarni to'ldiring!");
+            if(!g || !sid || !amt) return alert("Barcha maydonlarni to'ldiring!");
 
             safeUpdateDB(data => {
                 const targets = sid === 'ALL' ? (data.students[g] || []) : [data.students[g].find(x => x.id == sid)].filter(Boolean);
-                targets.forEach(s => {
-                    s.coins = (s.coins || 0) + (act === 'give' ? amt : -amt);
-                    if(!s.history) s.history = [];
-                    s.history.push({ type: act === 'give' ? 'Admin berdi' : 'Admin oldi', amount: amt, reason: rsn, date: new Date().toLocaleDateString() });
-                });
+                targets.forEach(s => { s.coins = (s.coins || 0) + (act === 'give' ? amt : -amt); });
             }).then(() => {
                 alert(sid === 'ALL' ? `Butun ${g}-sinfga bajarildi! ✅` : "Coinlar yangilandi! ✅");
-                document.getElementById('coin-amount').value = ""; document.getElementById('coin-reason').value = "";
+                document.getElementById('coin-amount').value = "";
             }).catch(()=>{});
         }
 
@@ -1584,43 +1467,39 @@
             (platformData.students[g] || []).forEach(s => {
                 const res = s.homeworkResults && s.homeworkResults[l];
                 const txt = res ? `<span style="color:#16a34a; font-weight:800;">✅ Topshirgan (+${res.earnedCoin} 🪙)</span>` : `<span style="color:#dc2626; font-weight:800;">❌ Topshirmagan</span>`;
-                const pBtn = (res && res.studentPhoto) ? `<button class="gift-btn" style="width:auto; padding:4px 8px; font-size:12px;" onclick="viewSubmittedPhoto('${g}',${s.id},${l})">🖼️</button>` : '';
-                list.innerHTML += `<li><div class="li-header"><span>${s.name}</span><div style="display:flex;gap:6px;align-items:center;">${pBtn} ${txt}</div></div></li>`;
+                list.innerHTML += `<li><div class="li-header"><span>${s.name}</span>${txt}</div></li>`;
             });
         }
-        function viewSubmittedPhoto(g, sid, l) {
-            const ph = platformData.students[g]?.find(x => x.id === sid)?.homeworkResults?.[l]?.studentPhoto;
-            if (ph) { document.getElementById('photo-modal-img').src = ph; document.getElementById('photo-modal').style.display = 'flex'; }
-        }
-
-        function renderAvatarHTML(url) { return url ? `<div class="lb-avatar"><img src="${url}"></div>` : `<div class="lb-avatar">👦</div>`; }
 
         function openAdminLeaderboard() {
             const list = document.getElementById('admin-leaderboard-list'); list.innerHTML = '';
             let all = [];
-            ALL_GRADES.forEach(g => (platformData.students[g] || []).forEach(s => all.push({ id: s.id, name: s.name, coins: s.coins || 0, grade: g, avatar: s.avatar || "" })));
+            ALL_GRADES.forEach(g => (platformData.students[g] || []).forEach(s => all.push({ id: s.id, name: s.name, coins: s.coins || 0, grade: g })));
             all.sort((a,b) => b.coins - a.coins);
             all.forEach((s, i) => {
                 const m = i===0?"🥇":i===1?"🥈":i===2?"🥉":`${i+1}.`;
                 const li = document.createElement('li'); li.style.cursor = 'pointer';
-                li.onclick = () => showStudentHistoryModal(s.grade, s.id);
-                li.innerHTML = `<div class="li-header"><div class="lb-user"><span style="min-width:24px;font-weight:900;">${m}</span>${renderAvatarHTML(s.avatar)}<span><strong>${s.name}</strong> <small>(${s.grade}-s)</small></span></div><span class="coin-text">${s.coins} 🪙 ❯</span></div>`;
+                li.onclick = () => showStudentInfoModal(s.grade, s.id);
+                li.innerHTML = `<div class="li-header"><span><strong>${m} ${s.name}</strong> <small>(${s.grade}-s)</small></span><span class="coin-text">${s.coins} 🪙 ❯</span></div>`;
                 list.appendChild(li);
             });
             closeAdminSection(); switchToView('admin-leaderboard-panel');
         }
 
-        function showStudentHistoryModal(g, sid) {
+        function showStudentInfoModal(g, sid) {
             const s = platformData.students[g]?.find(x => x.id === sid); if (!s) return;
             document.getElementById('modal-student-name').innerText = `👦 ${s.name} (${g}-sinf) | 🪙 ${s.coins || 0}`;
             const p = s.profileInfo || {};
-            document.getElementById('modal-student-info').innerHTML = `🎂 ${formatDateUZ(s.birthday)} ${s.birthdayConfirmed?'✅':''}<br>📍 ${p.region||'-'}, ${p.district||'-'}, ${p.school||'-'} (${p.classLetter||'-'})<br>👨‍👩‍👦 Ota: ${p.fatherName||'-'} | Ona: ${p.motherName||'-'}`;
-            const list = document.getElementById('modal-history-list'); list.innerHTML = '';
-            if (!s.history?.length) list.innerHTML = '<li>Tarix bo\'sh.</li>';
-            else s.history.slice().reverse().forEach(h => list.innerHTML += `<li><div class="li-header"><strong>${h.type}</strong><span class="coin-text">${h.amount} 🪙</span></div><div style="font-size:13px;color:var(--text-muted);">💡 ${h.reason} (${h.date})</div></li>`);
-            document.getElementById('history-modal').style.display = 'flex';
+            document.getElementById('modal-student-info').innerHTML = `
+                🎂 Tug'ilgan kun: <strong>${formatDateUZ(s.birthday)}</strong> ${s.birthdayConfirmed?'✅':''}<br>
+                🎯 Ballar: <strong>${s.points || 0}</strong><br>
+                📍 Manzil: ${p.region||'-'}, ${p.district||'-'}<br>
+                🏫 Maktab: ${p.school||'-'} (${p.classLetter||'-'})<br>
+                👨 Otasi: ${p.fatherName||'-'}<br>
+                👩 Onasi: ${p.motherName||'-'}
+            `;
+            openModalById('student-info-modal');
         }
-        function closeHistoryModal() { document.getElementById('history-modal').style.display = 'none'; }
 
         // --- O'QUVCHI KIRISH VA TO'LOV TEKSHIRUVI ---
         function openStudentLogin(grade) {
@@ -1628,7 +1507,7 @@
             const list = document.getElementById('students-list'); list.innerHTML = '';
             (platformData.students[grade] || []).forEach(s => {
                 const li = document.createElement('li'); li.style.cursor = 'pointer';
-                li.innerHTML = `<div class="li-header"><div class="lb-user">${renderAvatarHTML(s.avatar)}<span><strong>${s.name}</strong></span></div><span>❯</span></div>`;
+                li.innerHTML = `<div class="li-header"><span>👦 <strong>${s.name}</strong></span><span>❯</span></div>`;
                 li.onclick = () => { currentStudent = s; switchToView('student-login'); };
                 list.appendChild(li);
             });
@@ -1651,25 +1530,12 @@
             if (currentStudent.isBlocked || (hasLimit && rem <= 0)) {
                 const card = platformData.settings?.cardNumber || "8600 **** **** ****";
                 const price = platformData.settings?.monthlyPrice || "100 000 so'm";
-                document.getElementById('payment-lock-msg').innerHTML = `Sizning oylik to'lovingiz yakunlandi.<br><br><span style="color:#4f46e5; font-size:20px;">💳 ${card}</span><br>shu kartaga <strong>${price}</strong> pul o'tkazib, chekni rasmga olib yuboring.`;
-                document.getElementById('receipt-upload-status').innerText = currentStudent.pendingPaymentReceipt ? "✅ Chek yuborilgan, ustoz tasdiqlashini kuting!" : "";
+                document.getElementById('payment-lock-msg').innerHTML = `Sizning oylik to'lovingiz yakunlandi.<br><br><span style="color:#4f46e5; font-size:20px;">💳 ${card}</span><br>shu kartaga <strong>${price}</strong> pul o'tkazib, chekni Telegramda <strong>@Akmalmaths</strong> profiliga yuboring.`;
                 switchToView('payment-lock-screen');
                 return false;
             }
             updateStudentUI();
             return true;
-        }
-
-        function handleReceiptUpload(event) {
-            const f = event.target.files[0]; if (!f) return;
-            compressImageFile(f, 500, 0.7, url => {
-                safeUpdateDB(data => {
-                    const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
-                    if (s) s.pendingPaymentReceipt = url;
-                }).then(() => {
-                    document.getElementById('receipt-upload-status').innerText = "✅ Chek muvaffaqiyatli yuborildi! Ustoz tez orada profilingizni ochadi.";
-                }).catch(()=>{});
-            });
         }
 
         function enterStudentApp() {
@@ -1679,21 +1545,20 @@
             setTimeout(() => {
                 checkHomeworkPenalties();
                 checkBirthdayAutoReward();
-            }, 600);
+            }, 500);
         }
 
-        // --- UY VAZIFA BAJARMAGANLARGA AVTOMATIK JARIMA ---
+        // --- UY VAZIFA JARIMASI ---
         function checkHomeworkPenalties() {
             if (!currentStudent) return;
             const gradeHws = platformData.homeworks?.[currentGrade] || {};
-            const now = Date.now();
-            const toPenalize = [];
+            const now = Date.now(), toPenalize = [];
 
             Object.keys(gradeHws).forEach(idx => {
                 const hw = gradeHws[idx];
-                const hasSubmitted = currentStudent.homeworkResults && currentStudent.homeworkResults[idx];
-                const alreadyPenalized = currentStudent.penalizedHomeworks && currentStudent.penalizedHomeworks[idx];
-                if (hw.penalty > 0 && hw.deadline && now > hw.deadline && !hasSubmitted && !alreadyPenalized) {
+                const hasSub = currentStudent.homeworkResults && currentStudent.homeworkResults[idx];
+                const already = currentStudent.penalizedHomeworks && currentStudent.penalizedHomeworks[idx];
+                if (hw.penalty > 0 && hw.deadline && now > hw.deadline && !hasSub && !already) {
                     toPenalize.push({ idx, penalty: hw.penalty });
                 }
             });
@@ -1704,24 +1569,15 @@
                     const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
                     if (!s) return;
                     if (!s.penalizedHomeworks) s.penalizedHomeworks = {};
-                    if (!s.history) s.history = [];
                     toPenalize.forEach(item => {
                         if (!s.penalizedHomeworks[item.idx]) {
                             s.penalizedHomeworks[item.idx] = true;
                             s.coins = (s.coins || 0) - item.penalty;
                             totalDeduct += item.penalty;
-                            s.history.push({
-                                type: "⚠️ Jarima",
-                                amount: -item.penalty,
-                                reason: `Uy vazifa bajarmaganingiz uchun (${formatLessonLabel(item.idx)})`,
-                                date: new Date().toLocaleDateString()
-                            });
                         }
                     });
                 }).then(() => {
-                    if (totalDeduct > 0) {
-                        showRewardCelebration("Uy vazifa jarimasi ⚠️", `-${totalDeduct} 🪙 Coin`, "Uy vazifa bajarmaganingiz uchun sizdan coin olib tashlandi.", "⚠️", false);
-                    }
+                    if (totalDeduct > 0) showRewardCelebration("Uy vazifa jarimasi ⚠️", `-${totalDeduct} 🪙 Coin`, "Uy vazifa bajarmaganingiz uchun sizdan coin olib tashlandi.", "⚠️", false);
                 }).catch(()=>{});
             }
         }
@@ -1739,16 +1595,6 @@
             document.getElementById('profile-coins').innerText = currentStudent.coins || 0;
             document.getElementById('profile-points').innerText = currentStudent.points || 0;
 
-            if (currentStudent.avatar) {
-                document.getElementById('profile-avatar-img').src = currentStudent.avatar;
-                document.getElementById('profile-avatar-img').style.display = 'block';
-                document.getElementById('profile-avatar-placeholder').style.display = 'none';
-            } else {
-                document.getElementById('profile-avatar-img').style.display = 'none';
-                document.getElementById('profile-avatar-placeholder').style.display = 'block';
-            }
-
-            // To'lovga 3, 2, 1 dars qolganda eslatma
             const totalLes = getGradeTotalLessons(currentGrade);
             const hasLimit = typeof currentStudent.paidUntilLesson === 'number';
             const rem = hasLimit ? (currentStudent.paidUntilLesson - totalLes) : 99;
@@ -1756,17 +1602,8 @@
             if (hasLimit && rem >= 1 && rem <= 3) {
                 payBanner.style.display = 'block';
                 payBanner.innerText = `⚠️ Sizning oylik to'lovingiz yaqinlashmoqda! (Yana ${rem} ta dars qoldi)`;
-            } else {
-                payBanner.style.display = 'none';
-            }
+            } else payBanner.style.display = 'none';
 
-            // Baraban holati
-            const todayStr = new Date().toISOString().split('T')[0];
-            document.getElementById('wheel-status-text').innerText = currentStudent.lastWheelSpin === todayStr
-                ? "✅ Bugun barabanni aylantirgansiz! Ertaga yana urinib ko'ring."
-                : "🔥 Bugungi imkoniyat tayyor! Aylantirish uchun bosing.";
-
-            // Tug'ilgan kun
             const bday = currentStudent.birthday || "2011-01-01";
             const dLeft = getDaysUntilBirthday(bday);
             document.getElementById('bday-current-text').innerText = `📅 Sana: ${formatDateUZ(bday)}`;
@@ -1792,125 +1629,9 @@
             document.getElementById('prof-mother').value = p.motherName || "";
 
             updateNotificationsUI();
-            renderStudentHistory();
             if (currentScript === 'cyr') applyScriptToDOM();
         }
 
-        // --- OMAD BARABANI (10 BO'LIM, ARALASH) ---
-        const WHEEL_SLICES = [
-            { label: "0 🪙", type: "coin", val: 0, color: "#94a3b8" },
-            { label: "1 🪙", type: "coin", val: 1, color: "#10b981" },
-            { label: "🔑 1-o'yin", type: "key", val: 1, color: "#6366f1" },
-            { label: "0 🪙", type: "coin", val: 0, color: "#64748b" },
-            { label: "2 🪙", type: "coin", val: 2, color: "#f59e0b" },
-            { label: "🔑 2-o'yin", type: "key", val: 2, color: "#ec4899" },
-            { label: "1 🪙", type: "coin", val: 1, color: "#059669" },
-            { label: "0 🪙", type: "coin", val: 0, color: "#94a3b8" },
-            { label: "🔑 3-o'yin", type: "key", val: 3, color: "#8b5cf6" },
-            { label: "1 🪙", type: "coin", val: 1, color: "#10b981" }
-        ];
-        let wheelRotation = 0, isSpinning = false;
-
-        function drawWheel() {
-            const canvas = document.getElementById('wheel-canvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            const arc = (2 * Math.PI) / WHEEL_SLICES.length;
-            ctx.clearRect(0, 0, 280, 280);
-            WHEEL_SLICES.forEach((sl, i) => {
-                const start = i * arc - Math.PI / 2;
-                ctx.beginPath(); ctx.moveTo(140, 140);
-                ctx.arc(140, 140, 136, start, start + arc);
-                ctx.fillStyle = sl.color; ctx.fill();
-                ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
-
-                ctx.save(); ctx.translate(140, 140); ctx.rotate(start + arc / 2);
-                ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.font = "bold 14px Nunito";
-                ctx.fillText(sl.label, 122, 5); ctx.restore();
-            });
-            ctx.beginPath(); ctx.arc(140, 140, 22, 0, 2 * Math.PI); ctx.fillStyle = "#fff"; ctx.fill();
-        }
-
-        function openWheelModal() {
-            drawWheel();
-            const todayStr = new Date().toISOString().split('T')[0];
-            const btn = document.getElementById('spin-wheel-btn');
-            if (currentStudent.lastWheelSpin === todayStr || localStorage.getItem(`wheel_${currentStudent.id}_${todayStr}`)) {
-                btn.disabled = true; btn.innerText = "✅ Bugun aylantirildi"; btn.style.opacity = "0.6";
-            } else {
-                btn.disabled = false; btn.innerText = "🎯 Aylantirish!"; btn.style.opacity = "1";
-            }
-            document.getElementById('wheel-modal').style.display = 'flex';
-        }
-        function closeWheelModal() { if (!isSpinning) document.getElementById('wheel-modal').style.display = 'none'; }
-
-        function spinWheel() {
-            if (isSpinning) return;
-            const todayStr = new Date().toISOString().split('T')[0];
-            if (currentStudent.lastWheelSpin === todayStr || localStorage.getItem(`wheel_${currentStudent.id}_${todayStr}`)) return;
-
-            isSpinning = true;
-            localStorage.setItem(`wheel_${currentStudent.id}_${todayStr}`, "1");
-            const btn = document.getElementById('spin-wheel-btn');
-            btn.disabled = true; btn.innerText = "Aylanmoqda...";
-
-            const winIdx = Math.floor(Math.random() * WHEEL_SLICES.length);
-            const sliceDeg = 360 / WHEEL_SLICES.length;
-            const targetDeg = 360 - (winIdx * sliceDeg + sliceDeg / 2);
-            wheelRotation += 1800 + targetDeg - (wheelRotation % 360);
-
-            document.getElementById('wheel-canvas').style.transform = `rotate(${wheelRotation}deg)`;
-
-            // Ticking sound
-            let ticks = 0;
-            const tickInt = setInterval(() => {
-                playPopSound(400 + (ticks % 4) * 80);
-                ticks++; if (ticks > 18) clearInterval(tickInt);
-            }, 220);
-
-            setTimeout(() => {
-                isSpinning = false;
-                document.getElementById('wheel-modal').style.display = 'none';
-                const prize = WHEEL_SLICES[winIdx];
-
-                if (prize.type === 'coin') {
-                    if (prize.val > 0) {
-                        showRewardCelebration("Baraban yutug'i!", `+${prize.val} 🪙 Coin`, `Tabriklaymiz! Barabandan ${prize.val} ta oltin tanga yutdingiz!`, `${prize.val}`, true);
-                    } else {
-                        showRewardCelebration("Keyingi safar omad!", "0 🪙 Coin", "Bu safar 0 tushdi, ertaga yana urinib ko'ring!", "🍀", false);
-                    }
-                    safeUpdateDB(data => {
-                        const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
-                        if (s) {
-                            s.lastWheelSpin = todayStr;
-                            if (prize.val > 0) {
-                                s.coins = (s.coins || 0) + prize.val;
-                                if (!s.history) s.history = [];
-                                s.history.push({ type: "🎡 Baraban", amount: prize.val, reason: "Omad barabani yutug'i", date: new Date().toLocaleDateString() });
-                            }
-                        }
-                    }).catch(()=>{});
-                } else {
-                    const gNum = prize.val;
-                    const expireTime = Date.now() + 6 * 60 * 60 * 1000;
-                    showRewardCelebration("🔑 O'yin Kaliti Yutdingiz!", `${gNum}-o'yin (6 soat)`, `${gNum}-o'yin siz uchun 6 soatga ochildi! Hoziroq o'ynab 100 ball yig'ishingiz mumkin!`, "🔑", true);
-                    safeUpdateDB(data => {
-                        const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
-                        if (s) {
-                            s.lastWheelSpin = todayStr;
-                            if (!s.gameKeys) s.gameKeys = {};
-                            s.gameKeys[gNum] = expireTime;
-                            if (gNum === 1) s.lastGamePlayed = 0;
-                            if (gNum === 2) s.lastGame2Played = 0;
-                            if (gNum === 3) s.lastGame3Played = 0;
-                            localStorage.removeItem(`lastGame${gNum}_${s.id}`);
-                        }
-                    }).catch(()=>{});
-                }
-            }, 4600);
-        }
-
-        // --- XABARNOMALAR, TUG'ILGAN KUN, PROFIL ---
         function updateNotificationsUI() {
             const myN = (platformData.notifications || []).filter(n => String(n.grade) === String(currentGrade));
             const lastId = parseInt(localStorage.getItem('lastSeenNotif_' + currentStudent.id) || '0');
@@ -1932,7 +1653,6 @@
             }
             updateNotificationsUI(); openModalById('notif-modal');
         }
-        function closeNotifModal() { closeModalById('notif-modal'); }
 
         function requestBirthdayConfirm() {
             const val = document.getElementById('student-bday-input').value;
@@ -1950,11 +1670,7 @@
                 showRewardCelebration("🎂 Tug'ilgan Kuningiz Bilan!", "+30 🪙 Coin", "Ustozdan 30 $ (30 Coin) tug'ilgan kun sovg'asi!", "30", true);
                 safeUpdateDB(data => {
                     const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
-                    if (s && s.lastBirthdayBonusYear !== curYear) {
-                        s.coins = (s.coins || 0) + 30; s.lastBirthdayBonusYear = curYear;
-                        if (!s.history) s.history = [];
-                        s.history.push({ type: "🎂 Tug'ilgan kun", amount: 30, reason: "Ustozdan 30 $ (30 Coin) sovg'a", date: new Date().toLocaleDateString() });
-                    }
+                    if (s && s.lastBirthdayBonusYear !== curYear) { s.coins = (s.coins || 0) + 30; s.lastBirthdayBonusYear = curYear; }
                 }).catch(()=>{});
             }
         }
@@ -1970,21 +1686,6 @@
             };
             safeUpdateDB(data => { const s = data.students[currentGrade].find(x => x.id === currentStudent.id); if (s) s.profileInfo = info; })
             .then(() => { closeModalById('prof-info-modal'); showRewardCelebration("Saqlandi!", "✅ Profil", "Ma'lumotlaringiz saqlandi.", "📋", false); }).catch(()=>{});
-        }
-
-        function handleAvatarUpload(e) {
-            const f = e.target.files[0]; if (!f) return;
-            compressImageFile(f, 160, 0.75, url => {
-                safeUpdateDB(data => { const s = data.students[currentGrade].find(x => x.id === currentStudent.id); if (s) s.avatar = url; })
-                .then(() => showRewardCelebration("Saqlandi!", "📸 Rasm", "Profil rasmi yangilandi!", "👦", false)).catch(()=>{});
-            });
-        }
-
-        function renderStudentHistory() {
-            const list = document.getElementById('history-list'); if (!list || !currentStudent) return;
-            list.innerHTML = '';
-            if (!currentStudent.history?.length) list.innerHTML = "<li>Tarix bo'sh.</li>";
-            else currentStudent.history.slice().reverse().forEach(h => list.innerHTML += `<li><div class="li-header"><strong>📅 ${h.date} — ${h.type}</strong><span class="coin-text">${h.amount} 🪙</span></div><div style="font-size:13px;color:var(--text-muted);">💡 ${h.reason}</div></li>`);
         }
 
         function logoutStudent() {
@@ -2010,17 +1711,16 @@
         function openStudentLeaderboardModal() {
             const list = document.getElementById('leaderboard-list'); list.innerHTML = '';
             let all = [];
-            ALL_GRADES.forEach(g => (platformData.students[g] || []).forEach(s => all.push({ name: s.name, coins: s.coins || 0, grade: g, avatar: s.avatar || "" })));
+            ALL_GRADES.forEach(g => (platformData.students[g] || []).forEach(s => all.push({ name: s.name, coins: s.coins || 0, grade: g })));
             all.sort((a,b) => b.coins - a.coins);
             all.forEach((s, i) => {
                 const m = i===0?"🥇":i===1?"🥈":i===2?"🥉":`${i+1}.`;
-                list.innerHTML += `<li><div class="li-header"><div class="lb-user"><span style="min-width:24px;font-weight:900;">${m}</span>${renderAvatarHTML(s.avatar)}<span><strong>${s.name}</strong> <small>(${s.grade}-s)</small></span></div><span class="coin-text">${s.coins} 🪙</span></div></li>`;
+                list.innerHTML += `<li><div class="li-header"><span><strong>${m} ${s.name}</strong> <small>(${s.grade}-s)</small></span><span class="coin-text">${s.coins} 🪙</span></div></li>`;
             });
             openModalById('student-leaderboard-modal');
         }
-        function closeStudentLeaderboardModal() { closeModalById('student-leaderboard-modal'); }
 
-        // --- VAZIFALAR (10 OY, 120 DARS) ---
+        // --- VAZIFALAR ---
         function showHwMonthsView() {
             document.getElementById('hw-lessons-box').style.display = 'none';
             document.getElementById('homework-work-box').style.display = 'none';
@@ -2061,11 +1761,6 @@
             }
         }
 
-        function handleStudentHwPhoto(e) {
-            const f = e.target.files[0]; if (!f) return;
-            compressImageFile(f, 400, 0.65, url => { pendingStudentHwPhoto = url; const i = document.getElementById('student-hw-photo-preview'); i.src = url; i.style.display = 'block'; });
-        }
-
         function selectTestOption(qIdx, letter, optText, btn) {
             const g = btn.closest('.student-hw-item');
             g.querySelectorAll('.test-opt-btn').forEach(b => b.classList.remove('selected'));
@@ -2075,29 +1770,27 @@
         }
 
         function loadHomeworkArea(idx, dNum) {
-            activeLessonIndex = idx; pendingStudentHwPhoto = "";
-            document.getElementById('student-hw-photo-input').value = ""; document.getElementById('student-hw-photo-preview').style.display = 'none';
+            activeLessonIndex = idx;
             document.getElementById('hw-lessons-box').style.display = 'none'; document.getElementById('homework-work-box').style.display = 'block';
             document.getElementById('hw-current-title').innerText = `📝 ${selectedHwMonth}-oy, ${dNum}-dars`;
             const area = document.getElementById('homework-questions-area'); area.innerHTML = '';
-            const btn = document.getElementById('submit-hw-btn'), pBox = document.getElementById('student-hw-photo-box');
+            const btn = document.getElementById('submit-hw-btn');
 
-            if (currentStudent.homeworkResults?.[idx]) { area.innerHTML = currentStudent.homeworkResults[idx].html; btn.style.display = 'none'; pBox.style.display = 'none'; return; }
+            if (currentStudent.homeworkResults?.[idx]) { area.innerHTML = currentStudent.homeworkResults[idx].html; btn.style.display = 'none'; return; }
 
             const hw = platformData.homeworks[currentGrade][idx];
             if (hw.deadline && Date.now() > hw.deadline) area.innerHTML += `<div class="deadline-warning">⏳ Muddat tugagan! Coin berilmaydi.</div>`;
             const letters = ['A','B','C','D'];
             hw.questions.forEach((q, i) => {
-                const imgH = q.image ? `<img src="${q.image}" style="width:100%; border-radius:12px; margin-bottom:10px;">` : '';
                 let inpH = `<input type="text" class="student-answer-input" data-index="${i}" placeholder="Javobingiz..." style="margin:0;">`;
                 if (q.options && q.options.filter(x => x && x.trim()).length >= 2) {
                     let oH = `<input type="hidden" class="student-answer-input" data-index="${i}" value="">`;
                     q.options.forEach((ot, oi) => { if (ot && ot.trim()) { const sv = ot.replace(/'/g,"\\'").replace(/"/g,'&quot;'); oH += `<button type="button" class="test-opt-btn" onclick="selectTestOption(${i},'${letters[oi]}','${sv}',this)"><strong>${letters[oi]})</strong> ${ot}</button>`; } });
                     inpH = oH;
                 }
-                area.innerHTML += `<div class="student-hw-item"><p style="margin:0 0 8px;"><strong>${i+1}-savol:</strong> ${q.question}</p>${imgH}${inpH}</div>`;
+                area.innerHTML += `<div class="student-hw-item"><p style="margin:0 0 8px;"><strong>${i+1}-savol:</strong> ${q.question}</p>${inpH}</div>`;
             });
-            pBox.style.display = 'block'; btn.style.display = 'block';
+            btn.style.display = 'block';
         }
 
         function submitHomework() {
@@ -2121,21 +1814,16 @@
                 const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
                 if (s) {
                     if (!s.homeworkResults) s.homeworkResults = {};
-                    s.homeworkResults[activeLessonIndex] = { html: resHtml, earnedCoin: coin, studentPhoto: pendingStudentHwPhoto || "" };
-                    if (coin > 0) {
-                        s.coins = (s.coins || 0) + coin;
-                        if (!s.history) s.history = [];
-                        s.history.push({ type: "Uyga vazifa", amount: coin, reason: formatLessonLabel(activeLessonIndex), date: new Date().toLocaleDateString() });
-                    }
+                    s.homeworkResults[activeLessonIndex] = { html: resHtml, earnedCoin: coin };
+                    if (coin > 0) s.coins = (s.coins || 0) + coin;
                 }
             }).then(() => {
                 document.getElementById('homework-questions-area').innerHTML = resHtml;
                 document.getElementById('submit-hw-btn').style.display = 'none';
-                document.getElementById('student-hw-photo-box').style.display = 'none';
             }).catch(()=>{});
         }
 
-        // --- VIDEOLAR (+10 BALL OCHGANDA, +1 COIN OXIRIGACHA KO'RGANDA) ---
+        // --- VIDEOLAR ---
         let ytPlayer = null;
         function showVidMonthsView() {
             document.getElementById('video-embed-container').innerHTML = '';
@@ -2188,30 +1876,21 @@
             const container = document.getElementById('video-embed-container');
             container.innerHTML = `<div id="yt-player-div"></div>`;
 
-            // Videoni ochgani uchun +10 ball (bir marta)
             if (!currentStudent.watchedVideos?.[idx]?.opened) {
                 safeUpdateDB(data => {
                     const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
                     if (s) {
                         if (!s.watchedVideos) s.watchedVideos = {};
                         if (!s.watchedVideos[idx]) s.watchedVideos[idx] = {};
-                        if (!s.watchedVideos[idx].opened) {
-                            s.watchedVideos[idx].opened = true;
-                            s.points = (s.points || 0) + 10;
-                        }
+                        if (!s.watchedVideos[idx].opened) { s.watchedVideos[idx].opened = true; s.points = (s.points || 0) + 10; }
                     }
                 }).catch(()=>{});
             }
 
             if (window.YT && YT.Player) {
                 ytPlayer = new YT.Player('yt-player-div', {
-                    height: '260', width: '100%', videoId: vidId,
-                    playerVars: { rel: 0 },
-                    events: {
-                        onStateChange: function(e) {
-                            if (e.data === 0) rewardVideoFinished(idx);
-                        }
-                    }
+                    height: '260', width: '100%', videoId: vidId, playerVars: { rel: 0 },
+                    events: { onStateChange: e => { if (e.data === 0) rewardVideoFinished(idx); } }
                 });
             } else {
                 container.innerHTML = `<iframe width="100%" height="260" src="https://www.youtube.com/embed/${vidId}?rel=0" frameborder="0" allowfullscreen></iframe>`;
@@ -2226,36 +1905,22 @@
                 if (s) {
                     if (!s.watchedVideos) s.watchedVideos = {};
                     if (!s.watchedVideos[idx]) s.watchedVideos[idx] = { opened: true };
-                    if (!s.watchedVideos[idx].finished) {
-                        s.watchedVideos[idx].finished = true;
-                        s.coins = (s.coins || 0) + 1;
-                        if (!s.history) s.history = [];
-                        s.history.push({ type: "🎬 Video dars", amount: 1, reason: `Oxirigacha ko'rildi (${formatLessonLabel(idx)})`, date: new Date().toLocaleDateString() });
-                    }
+                    if (!s.watchedVideos[idx].finished) { s.watchedVideos[idx].finished = true; s.coins = (s.coins || 0) + 1; }
                 }
             }).catch(()=>{});
         }
 
-        // --- O'YINLAR (HAFTALIK JADVAL + 06:00-23:00 + KALITLAR) ---
+        // --- O'YINLAR ---
         let gameInterval = null, gameTimer = 25, gameScore = 0, currentAnswer = null, isGameActive = false, activeGameType = 1;
         function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 
-        const GAME_DAYS = { 1: [1, 4], 2: [2, 5], 3: [3, 6] }; // 1=Dush, 2=Sesh, 3=Chor, 4=Pay, 5=Juma, 6=Shan
+        const GAME_DAYS = { 1: [1, 4], 2: [2, 5], 3: [3, 6] };
         const DAY_NAMES = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
 
         function getNextPlayDayName(gameType) {
-            const today = new Date().getDay();
-            const days = GAME_DAYS[gameType];
-            for (let add = 1; add <= 7; add++) {
-                const d = (today + add) % 7;
-                if (days.includes(d)) return DAY_NAMES[d];
-            }
+            const today = new Date().getDay(), days = GAME_DAYS[gameType];
+            for (let add = 1; add <= 7; add++) { const d = (today + add) % 7; if (days.includes(d)) return DAY_NAMES[d]; }
             return DAY_NAMES[days[0]];
-        }
-
-        function hasActiveKey(gameType) {
-            const exp = currentStudent?.gameKeys?.[gameType] || 0;
-            return Date.now() < exp;
         }
 
         function showGamesHub() {
@@ -2269,9 +1934,7 @@
             const today = new Date().getDay();
             [1, 2, 3].forEach(g => {
                 const btn = document.getElementById(`btn-play-game-${g}`);
-                if (hasActiveKey(g)) btn.innerText = "🔑 Kalit bilan ochiq! O'ynash";
-                else if (GAME_DAYS[g].includes(today)) btn.innerText = "▶️ Bugun ochiq! O'ynash";
-                else btn.innerText = `🔒 Yopiq (${getNextPlayDayName(g)} 06:00)`;
+                btn.innerText = GAME_DAYS[g].includes(today) ? "▶️ Bugun ochiq! O'ynash" : `🔒 Yopiq (${getNextPlayDayName(g)} 06:00)`;
             });
         }
 
@@ -2282,40 +1945,25 @@
             showRewardCelebration("Ballar Coinga aylandi!", `+${c} 🪙 Coin`, `${spent} ball evaziga +${c} Coin oldingiz!`, `${c}`, true);
             safeUpdateDB(data => {
                 const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
-                if (s && (s.points || 0) >= spent) {
-                    s.points -= spent; s.coins = (s.coins || 0) + c;
-                    if (!s.history) s.history = [];
-                    s.history.push({ type: "Ball almashinuvi", amount: c, reason: `${spent} ball almashtirildi`, date: new Date().toLocaleDateString() });
-                }
+                if (s && (s.points || 0) >= spent) { s.points -= spent; s.coins = (s.coins || 0) + c; }
             }).catch(()=>{});
         }
 
         function checkAndStartGame(gameType) {
-            const now = new Date();
-            const hour = now.getHours();
-            const day = now.getDay();
-            const keyActive = hasActiveKey(gameType);
-
-            // 1. Vaqt tekshiruvi: 06:00 - 23:00
-            if (hour < 6 || hour >= 23) {
-                return showRewardCelebration("Uyqu vaqti 🌙", "06:00 – 23:00", "Hozir uyqu vaqti! O'yinlarni ertalab soat 06:00 dan kech 23:00 gacha o'ynash mumkin.", "🌙", false);
-            }
-
-            // 2. Kun tekshiruvi (agar 6 soatlik kalit bo'lmasa)
-            if (!keyActive && !GAME_DAYS[gameType].includes(day)) {
+            const now = new Date(), hour = now.getHours(), day = now.getDay();
+            if (hour < 6 || hour >= 23) return showRewardCelebration("Uyqu vaqti 🌙", "06:00 – 23:00", "O'yinlarni ertalab 06:00 dan kech 23:00 gacha o'ynash mumkin.", "🌙", false);
+            if (!GAME_DAYS[gameType].includes(day)) {
                 const nextDay = getNextPlayDayName(gameType);
                 return showRewardCelebration("Bugun dam olish 🔒", `${nextDay} 06:00`, `Bu o'yin uchun bugun dam olish. ${nextDay} kuni soat 06:00 dan boshlab o'ynaysiz!`, "📅", false);
             }
 
-            // 3. 24 soatlik / 100 ball cheklovi
             const storageKey = `lastGame${gameType}_${currentStudent.id}`;
             const dbField = gameType===1?(currentStudent.lastGamePlayed||0):(gameType===2?(currentStudent.lastGame2Played||0):(currentStudent.lastGame3Played||0));
             const lastPlay = Math.max(dbField, parseInt(localStorage.getItem(storageKey) || '0'));
             const diff = Date.now() - lastPlay;
             if (diff < 24 * 3600 * 1000) {
                 const left = 24 * 3600 * 1000 - diff;
-                const h = Math.floor(left/3600000), m = Math.floor((left%3600000)/60000);
-                return showRewardCelebration("Vaqt chegarasi ⏳", `${h} soat ${m} daq.`, "Siz bugun ushbu o'yinni o'ynab bo'lgansiz!", "⏳", false);
+                return showRewardCelebration("Vaqt chegarasi ⏳", `${Math.floor(left/3600000)} soat ${Math.floor((left%3600000)/60000)} daq.`, "Siz bugun ushbu o'yinni o'ynab bo'lgansiz!", "⏳", false);
             }
 
             activeGameType = gameType;
@@ -2440,7 +2088,6 @@
                     if (activeGameType===1) s.lastGamePlayed = now;
                     else if (activeGameType===2) s.lastGame2Played = now;
                     else s.lastGame3Played = now;
-                    if (s.gameKeys && s.gameKeys[activeGameType]) s.gameKeys[activeGameType] = 0; // Kalit ishlatildi
                 }
             }).then(() => showGamesHub()).catch(() => showGamesHub());
         }
