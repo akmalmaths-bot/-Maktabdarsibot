@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3-sinf Matematika • 20-dars: Ikki xonali sonni bir xonali songa bo'lish</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Fresh medical/pharmacy & math classroom palette */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #14b8a6 0%, #0ea5e9 34%, #10b981 68%, #f59e0b 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+        }
+
+        /* Floating ambient background bubbles */
+        .bg-bubble {
+            position: fixed;
+            border-radius: 9999px;
+            opacity: 0.22;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatSlow 9s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-20px) scale(1.06); }
+        }
+
+        /* Floating +10 ball! ⭐ popup animation */
+        @keyframes floatUpFade {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(0.8);
+            }
+            35% {
+                opacity: 1;
+                transform: translate(-50%, -36px) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -78px) scale(1.05);
+            }
+        }
+
+        .float-score {
+            animation: floatUpFade 1s ease-out forwards;
+        }
+
+        /* Urgent timer pulse for final 15 seconds */
+        @keyframes urgentPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85); }
+            50% { transform: scale(1.08); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+        }
+
+        .timer-urgent {
+            animation: urgentPulse 0.8s infinite;
+        }
+
+        /* Smooth card pop-in entrance */
+        @keyframes popIn {
+            0% { opacity: 0; transform: translateY(16px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Shake animation for validation warning & wrong selection */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Tactile 3D button press */
+        .btn-3d {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+        }
+
+        /* Smooth width transition when toggling between Phone and Computer/TV modes */
+        .mode-transition {
+            transition: max-width 0.3s ease, padding 0.3s ease;
+        }
+    </style>
+</head>
+<body class="mode-desktop flex flex-col justify-between text-slate-800 antialiased selection:bg-yellow-300 selection:text-slate-900">
+
+    <!-- Decorative Floating Ambient Bubbles -->
+    <div class="bg-bubble w-64 h-64 bg-white top-4 -left-16" style="animation-delay: 0s;"></div>
+    <div class="bg-bubble w-72 h-72 bg-sky-100 bottom-16 -right-20" style="animation-delay: 2.2s;"></div>
+    <div class="bg-bubble w-44 h-44 bg-amber-100 top-1/2 left-6" style="animation-delay: 4.4s;"></div>
+    <div class="bg-bubble w-32 h-32 bg-rose-100 top-24 right-12" style="animation-delay: 1.5s;"></div>
+
+    <!-- Celebratory Confetti Canvas (for >= 70% results) -->
+    <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-50 hidden"></canvas>
+
+    <!-- Main Content Container -->
+    <main class="relative z-10 flex-grow flex flex-col items-center justify-center w-full px-3 py-3 sm:px-6 sm:py-5">
+
+        <!-- ==================== TOP HEADER (ALWAYS VISIBLE) ==================== -->
+        <header id="topHeader" class="mode-transition w-full max-w-6xl flex items-center justify-between mb-4 gap-2 flex-wrap">
+            <!-- Left: Clickable @Matemdarsi Telegram Badge -->
+            <a href="https://t.me/Matemdarsi" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 bg-white/95 hover:bg-sky-50 text-sky-700 font-extrabold px-3.5 py-2 rounded-full shadow-lg border-2 border-sky-200 transition transform hover:scale-105 text-xs sm:text-base">
+                <svg class="w-5 h-5 text-sky-500 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.35-.49.96-.75 3.78-1.65 6.31-2.74 7.58-3.27 3.61-1.51 4.35-1.77 4.84-1.78.11 0 .35.03.5.16.13.1.17.24.18.34.02.07.02.25 0 .38z"/>
+                </svg>
+                <span>@Matemdarsi</span>
+            </a>
+
+            <!-- Center: Medical & Math Lesson Pill Badge -->
+            <div class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-200 via-yellow-100 to-teal-200 text-slate-900 font-black px-3.5 py-2 rounded-full shadow-lg border-2 border-white text-xs sm:text-base">
+                <span>💊</span>
+                <span>3-sinf Matematika • 20-dars</span>
+                <span>🧮</span>
+            </div>
+
+            <!-- Right: Display Mode Switcher + Global Sound Toggle -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- Segmented Mode Switcher (usable even mid-quiz) -->
+                <div class="inline-flex items-center bg-white/95 p-1 rounded-full shadow-lg border-2 border-teal-200 gap-1" role="group" aria-label="Ekran rejimini tanlash">
+                    <button id="headerModeMobileBtn" type="button"
+                            class="btn-3d px-2.5 sm:px-3.5 py-1.5 rounded-full font-extrabold text-xs sm:text-sm cursor-pointer transition-all flex items-center gap-1">
+                        <span>📱</span>
+                        <span>Telefon</span>
+                    </button>
+                    <button id="headerModeDesktopBtn" type="button"
+                            class="btn-3d px-2.5 sm:px-3.5 py-1.5 rounded-full font-extrabold text-xs sm:text-sm cursor-pointer transition-all flex items-center gap-1">
+                        <span>🖥️</span>
+                        <span>Kompyuter / TV</span>
+                    </button>
+                </div>
+
+                <!-- Sound Toggle Button (ON by default) -->
+                <button id="soundToggleBtn" type="button"
+                        class="inline-flex items-center gap-1.5 bg-white/95 hover:bg-emerald-50 text-slate-800 font-extrabold px-3.5 py-2 rounded-full shadow-lg border-2 border-emerald-200 transition transform hover:scale-105 text-xs sm:text-sm cursor-pointer">
+                    <span id="soundIcon" class="text-base">🔊</span>
+                    <span id="soundLabel">Ovoz</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== 1. START SCREEN (KIRISH OYNASI) ==================== -->
+        <section id="startScreen" class="mode-transition w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-white p-5 sm:p-8 animate-pop">
+            <!-- Hero Header -->
+            <div class="text-center mb-5">
+                <div class="inline-flex items-center justify-center gap-3 px-6 py-3 rounded-3xl bg-gradient-to-r from-teal-500 via-sky-500 to-emerald-500 text-white text-4xl sm:text-5xl shadow-lg mb-3">
+                    <span>💊</span>
+                    <span>🚑</span>
+                    <span>🧮</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-teal-600 via-sky-600 to-emerald-600 leading-tight">
+                    3-sinf Matematika
+                </h1>
+                <p class="text-slate-700 font-extrabold text-base sm:text-2xl mt-1.5">
+                    20-dars. Ikki xonali sonni bir xonali songa bo'lish
+                </p>
+
+                <!-- Group Info Pills -->
+                <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+                    <span class="px-3.5 py-1.5 rounded-full bg-teal-100 text-teal-900 border-2 border-teal-300 font-extrabold text-xs sm:text-sm shadow-sm">
+                        👥 Guruh bo'lib ishlash
+                    </span>
+                    <span class="px-3.5 py-1.5 rounded-full bg-sky-100 text-sky-900 border-2 border-sky-300 font-extrabold text-xs sm:text-sm shadow-sm">
+                        📝 20 ta savol
+                    </span>
+                    <span class="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-900 border-2 border-amber-300 font-extrabold text-xs sm:text-sm shadow-sm">
+                        ⏱️ Har savolga 90 sekund
+                    </span>
+                </div>
+            </div>
+
+            <!-- Screen Mode Selector Cards -->
+            <div class="mb-5">
+                <div class="text-slate-800 font-extrabold text-sm sm:text-lg mb-2 text-center sm:text-left">
+                    📺 Ekran rejimini tanlang:
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="startModeMobileCard" type="button"
+                            class="btn-3d p-3 sm:p-4 rounded-2xl border-2 text-left cursor-pointer transition-all flex items-center gap-3">
+                        <span class="text-3xl sm:text-4xl flex-shrink-0">📱</span>
+                        <div>
+                            <div class="font-black text-sm sm:text-lg leading-tight">Telefon rejimi</div>
+                            <div class="text-xs font-bold opacity-80 mt-0.5">Ixcham vertikal ko'rinish</div>
+                        </div>
+                    </button>
+                    <button id="startModeDesktopCard" type="button"
+                            class="btn-3d p-3 sm:p-4 rounded-2xl border-2 text-left cursor-pointer transition-all flex items-center gap-3">
+                        <span class="text-3xl sm:text-4xl flex-shrink-0">🖥️</span>
+                        <div>
+                            <div class="font-black text-sm sm:text-lg leading-tight">Kompyuter / TV rejimi</div>
+                            <div class="text-xs font-bold opacity-80 mt-0.5">Keng doska va proyektor uchun</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Setup Form -->
+            <div class="space-y-4 sm:space-y-5">
+                <!-- Input 1: Teacher's Name -->
+                <div>
+                    <label for="teacherNameInput" class="block text-slate-800 font-extrabold text-base sm:text-lg mb-2">
+                        👩‍🏫 Ustozning ismi:
+                    </label>
+                    <input type="text" id="teacherNameInput" autocomplete="off"
+                           placeholder="Masalan: Nilufar opa"
+                           class="w-full px-4 py-3 text-base sm:text-xl font-bold rounded-2xl border-2 border-sky-300 bg-sky-50/70 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-200 outline-none transition">
+                </div>
+
+                <!-- Input 2: Class Selector Quick Buttons + Custom Input -->
+                <div>
+                    <label for="classInput" class="block text-slate-800 font-extrabold text-base sm:text-lg mb-2">
+                        🏫 Sinfni tanlang yoki yozing:
+                    </label>
+                    <div id="classQuickButtons" class="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-3">
+                        <button type="button" data-class="3-A" class="class-chip btn-3d py-2.5 px-2 rounded-2xl font-black text-base sm:text-lg bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-300 shadow-sm cursor-pointer">3-A</button>
+                        <button type="button" data-class="3-B" class="class-chip btn-3d py-2.5 px-2 rounded-2xl font-black text-base sm:text-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border-2 border-emerald-300 shadow-sm cursor-pointer">3-B</button>
+                        <button type="button" data-class="3-V" class="class-chip btn-3d py-2.5 px-2 rounded-2xl font-black text-base sm:text-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 shadow-sm cursor-pointer">3-V</button>
+                        <button type="button" data-class="3-G" class="class-chip btn-3d py-2.5 px-2 rounded-2xl font-black text-base sm:text-lg bg-rose-100 hover:bg-rose-200 text-rose-900 border-2 border-rose-300 shadow-sm cursor-pointer">3-G</button>
+                        <button type="button" data-class="3-D" class="class-chip btn-3d py-2.5 px-2 rounded-2xl font-black text-base sm:text-lg bg-teal-100 hover:bg-teal-200 text-teal-900 border-2 border-teal-300 shadow-sm cursor-pointer">3-D</button>
+                        <button type="button" data-class="3-E" class="class-chip btn-3d py-2.5 px-2 rounded-2xl font-black text-base sm:text-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border-2 border-indigo-300 shadow-sm cursor-pointer">3-E</button>
+                    </div>
+                    <input type="text" id="classInput" autocomplete="off"
+                           placeholder="Yoki boshqa sinfni yozing (masalan: 3-J)..."
+                           class="w-full px-4 py-3 text-base sm:text-xl font-bold rounded-2xl border-2 border-teal-300 bg-teal-50/50 focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-200 outline-none transition">
+                </div>
+
+                <!-- Inline Validation Warning Box (No browser alert()) -->
+                <div id="validationBox" class="hidden rounded-2xl bg-rose-100 border-2 border-rose-300 text-rose-800 px-4 py-3 font-extrabold text-sm sm:text-base flex items-center gap-2">
+                    <span class="text-xl">⚠️</span>
+                    <span id="validationText">Iltimos, ustozning ismini va sinfni kiriting!</span>
+                </div>
+
+                <!-- Big 3D Start Button -->
+                <button id="startQuizBtn" type="button"
+                        class="btn-3d w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-teal-500 via-sky-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white font-display font-bold text-2xl sm:text-3xl shadow-xl border-b-4 border-teal-800 cursor-pointer flex items-center justify-center gap-3">
+                    <span>🚀 Testni boshlash</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 2. QUIZ SCREEN (TEST JARAYONI) ==================== -->
+        <section id="quizScreen" class="hidden mode-transition w-full max-w-6xl animate-pop">
+            <!-- Top Live Dashboard -->
+            <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border-4 border-white p-3.5 sm:p-4 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <!-- Teacher & Class Badge -->
+                    <div class="inline-flex items-center gap-1.5 bg-teal-100 text-teal-900 font-extrabold px-3 py-1.5 rounded-2xl border-2 border-teal-200 text-xs sm:text-base">
+                        <span>👩‍🏫</span>
+                        <span id="displayTeacherClass">Ustoz: ... | Sinf: ...</span>
+                    </div>
+
+                    <!-- Question Counter -->
+                    <div id="questionCounter" class="px-3.5 py-1.5 rounded-2xl font-black text-xs sm:text-lg bg-sky-100 text-sky-900 border-2 border-sky-300">
+                        1 / 20
+                    </div>
+
+                    <!-- Score & Per-Question 90s Timer -->
+                    <div class="flex items-center gap-2">
+                        <div class="px-3.5 py-1.5 rounded-2xl bg-amber-100 text-amber-900 border-2 border-amber-300 font-black text-sm sm:text-lg flex items-center gap-1.5">
+                            <span>⭐</span>
+                            <span><span id="scoreDisplay">0</span> ball</span>
+                        </div>
+                        <div id="timerBox" class="px-3.5 py-1.5 rounded-2xl bg-emerald-500 text-white font-black text-sm sm:text-lg shadow-md flex items-center gap-1.5 transition-colors tabular-nums">
+                            <span>⏱️</span>
+                            <span id="timerDisplay">90s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Per-Question Shrinking 90s Timer Bar -->
+                <div class="flex items-center gap-2.5 mb-2">
+                    <span class="text-xs font-extrabold text-slate-600 whitespace-nowrap w-14">⏱️ Vaqt:</span>
+                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+                        <div id="timerProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-500 rounded-full" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- Overall 20-Question Progress Bar -->
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xs font-extrabold text-slate-600 whitespace-nowrap w-14">📊 Jarayon:</span>
+                    <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+                        <div id="questionProgressBar" class="h-full bg-gradient-to-r from-teal-400 via-sky-400 to-amber-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                    <span id="progressPercentLabel" class="text-xs font-black text-teal-700 whitespace-nowrap">0%</span>
+                </div>
+            </div>
+
+            <!-- Main Quiz Card (Adapts cleanly between Phone 1-col and Computer/TV 2-col split) -->
+            <div id="quizCard" class="relative bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-white p-4 sm:p-6">
+                <!-- Floating +10 ball! ⭐ Score Anchor -->
+                <div id="floatingScoreContainer" class="pointer-events-none absolute top-4 left-1/2 z-30"></div>
+
+                <!-- Dynamic Grid Wrapper -->
+                <div id="quizLayoutGrid" class="grid grid-cols-1 gap-4">
+                    <!-- LEFT COLUMN (Desktop/TV 7 cols): Badge + Large SVG Visual + Question Text -->
+                    <div id="quizVisualCol" class="flex flex-col justify-center">
+                        <div class="text-center mb-2.5">
+                            <span id="questionNumberPill" class="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-teal-100 to-sky-100 text-teal-900 font-black text-xs sm:text-sm border-2 border-teal-200">
+                                1-SAVOL
+                            </span>
+                        </div>
+
+                        <!-- Textbook-Accurate Inline SVG Stage -->
+                        <div id="visualStage" class="mb-4 w-full flex justify-center"></div>
+
+                        <!-- Question Text -->
+                        <h2 id="questionText" class="text-xl sm:text-3xl font-bold text-slate-800 leading-snug text-center">
+                            Savol matni bu yerda ko'rinadi...
+                        </h2>
+                    </div>
+
+                    <!-- RIGHT COLUMN (Desktop/TV 5 cols): 4 Big High-Contrast Answer Buttons + Instant Feedback -->
+                    <div id="quizOptionsCol" class="flex flex-col justify-center">
+                        <div id="optionsGrid" class="grid grid-cols-1 gap-3"></div>
+
+                        <!-- Instant Feedback Line -->
+                        <div class="mt-4 min-h-[38px] flex items-center justify-center">
+                            <div id="feedbackMessage" class="font-extrabold text-base sm:text-xl text-center"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. RESULT SCREEN (NATIJA OYNASI) ==================== -->
+        <section id="resultScreen" class="hidden mode-transition w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-white p-5 sm:p-8 animate-pop text-center">
+            <!-- Trophy / Emoji -->
+            <div id="resultEmoji" class="text-6xl sm:text-7xl mb-2">🏆</div>
+
+            <!-- Team & Teacher Title -->
+            <h2 id="resultTeamTitle" class="text-2xl sm:text-3xl font-bold text-teal-900 mb-1">
+                3-A sinf jamoasi — Ustoz: ...
+            </h2>
+            <p id="resultSubReason" class="text-slate-500 font-bold text-sm sm:text-base mb-5">
+                ✅ Barcha 20 ta savol yakunlandi!
+            </p>
+
+            <!-- Performance Evaluation Banner -->
+            <div id="evaluationBox" class="rounded-2xl p-4 sm:p-5 mb-6 border-2 font-extrabold text-lg sm:text-2xl leading-relaxed"></div>
+
+            <!-- 4 Stat Cards -->
+            <div id="resultStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3">
+                    <div class="text-xs sm:text-sm font-bold text-amber-700">Jami ball</div>
+                    <div id="finalScoreStat" class="text-lg sm:text-xl font-black text-amber-900 mt-1">0 / 200</div>
+                </div>
+                <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3">
+                    <div class="text-xs sm:text-sm font-bold text-emerald-700">To'g'ri javob</div>
+                    <div id="finalCorrectStat" class="text-lg sm:text-xl font-black text-emerald-900 mt-1">0 / 20</div>
+                </div>
+                <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3">
+                    <div class="text-xs sm:text-sm font-bold text-sky-700">Natija foizi</div>
+                    <div id="finalPercentStat" class="text-lg sm:text-xl font-black text-sky-900 mt-1">0%</div>
+                </div>
+                <div class="bg-teal-50 border-2 border-teal-300 rounded-2xl p-3">
+                    <div class="text-xs sm:text-sm font-bold text-teal-700">Umumiy vaqt</div>
+                    <div id="finalTimeStat" class="text-lg sm:text-xl font-black text-teal-900 mt-1">00:00</div>
+                </div>
+            </div>
+
+            <!-- Play Again Button -->
+            <div class="mb-6">
+                <button id="restartBtn" type="button"
+                        class="btn-3d w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-display font-bold text-xl sm:text-2xl shadow-lg border-b-4 border-orange-700 cursor-pointer inline-flex items-center justify-center gap-2">
+                    <span>🔄 Qayta o'ynash</span>
+                </button>
+            </div>
+
+            <!-- Prominent Telegram CTA Card for Lesson 21 -->
+            <div class="rounded-3xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 p-5 sm:p-6 text-white shadow-xl border-2 border-sky-300 mb-4">
+                <div class="text-3xl mb-2">📢</div>
+                <p class="font-extrabold text-base sm:text-xl mb-4 leading-snug">
+                    21-darsni testini bajarish uchun @Maktabdarsibot ga qo'shiling!
+                </p>
+                <a href="https://t.me/Maktabdarsibot" target="_blank" rel="noopener noreferrer"
+                   class="btn-3d inline-flex items-center justify-center gap-2.5 bg-white hover:bg-sky-50 text-blue-700 font-black text-base sm:text-lg px-6 py-3.5 rounded-2xl shadow-lg border-b-4 border-sky-200 transition">
+                    <svg class="w-6 h-6 text-sky-500 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.35-.49.96-.75 3.78-1.65 6.31-2.74 7.58-3.27 3.61-1.51 4.35-1.77 4.84-1.78.11 0 .35.03.5.16.13.1.17.24.18.34.02.07.02.25 0 .38z"/>
+                    </svg>
+                    <span>@Maktabdarsibot ga qo'shilish</span>
+                </a>
+            </div>
+
+            <!-- VERY BOTTOM Prominent Gold/Indigo Button: Presidential School Prep -->
+            <div class="pt-1">
+                <a href="https://t.me/Akmalmaths" target="_blank" rel="noopener noreferrer"
+                   class="btn-3d w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-indigo-600 hover:from-amber-500 hover:via-yellow-500 hover:to-indigo-700 text-slate-950 font-black text-lg sm:text-xl shadow-xl border-2 border-yellow-200 border-b-4 border-b-indigo-900 inline-flex items-center justify-center gap-3 transition transform hover:scale-[1.01]">
+                    <span class="text-2xl">🎓</span>
+                    <span class="bg-white/95 text-indigo-950 px-3.5 py-0.5 rounded-xl shadow-sm">Prezident maktabiga tayyorlov</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== PERMANENT FOOTER (ALWAYS VISIBLE) ==================== -->
+    <footer class="relative z-10 w-full bg-slate-900/90 backdrop-blur-md text-white py-3.5 px-4 text-center border-t-2 border-white/20">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-4 text-xs sm:text-sm font-bold">
+            <span class="text-amber-300">Tuzuvchi va yaratuvchi: Akmaljon Jo'raqo'ziyev</span>
+            <span class="hidden sm:inline text-slate-500">|</span>
+            <span class="flex items-center gap-2 flex-wrap justify-center">
+                <span class="text-slate-300">Telegram:</span>
+                <a href="https://t.me/Akmalmaths" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:text-sky-200 underline decoration-sky-400/60">
+                    @Akmalmaths
+                </a>
+                <span class="text-slate-500">|</span>
+                <a href="https://t.me/Maktabdarsibot" target="_blank" rel="noopener noreferrer" class="text-emerald-300 hover:text-emerald-200 underline decoration-emerald-400/60">
+                    @Maktabdarsibot
+                </a>
+            </span>
+        </div>
+    </footer>
+
+    <!-- ==================== COMPLETE SELF-CONTAINED JAVASCRIPT ==================== -->
+    <script>
+        (function () {
+            "use strict";
+
+            // =========================================================================
+            // 1. TEXTBOOK-ACCURATE INLINE SVG VISUAL GENERATORS (ALL 20 QUESTIONS)
+            // =========================================================================
+
+            /** Q1 (Textbook p.38 Ex 1): Green shelf with 14 stacks of 3 medicine boxes (10 red + 4 blue = 42) */
+            function renderMedicineShelfSVG() {
+                let stacksHtml = "";
+                for (let s = 0; s < 14; s++) {
+                    const x = 18 + s * 33;
+                    const isRed = s < 10;
+                    const stripe = isRed ? "#ef4444" : "#2563eb";
+                    const border = isRed ? "#b91c1c" : "#1d4ed8";
+
+                    for (let b = 0; b < 3; b++) {
+                        const y = 78 - b * 24;
+                        stacksHtml +=
+                            '<rect x="' + x + '" y="' + y + '" width="29" height="21" rx="2.5" fill="#ffffff" stroke="' + border + '" stroke-width="1.3" />' +
+                            '<rect x="' + x + '" y="' + y + '" width="29" height="7" rx="2" fill="' + stripe + '" />' +
+                            '<line x1="' + (x + 5) + '" y1="' + (y + 13) + '" x2="' + (x + 24) + '" y2="' + (y + 13) + '" stroke="#94a3b8" stroke-width="1.5" />' +
+                            '<line x1="' + (x + 5) + '" y1="' + (y + 17) + '" x2="' + (x + 17) + '" y2="' + (y + 17) + '" stroke="#cbd5e1" stroke-width="1.3" />';
+                    }
+                }
+
+                return (
+                    '<div class="w-full max-w-2xl bg-gradient-to-b from-sky-50 to-emerald-50 rounded-3xl border-2 border-teal-200 p-3 sm:p-4 shadow-inner">' +
+                        '<div class="flex flex-wrap items-center justify-center gap-2 mb-2">' +
+                            '<span class="px-3 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 font-black text-xs sm:text-sm">💊 Jami: 42 ta qadoq</span>' +
+                            '<span class="px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-black text-xs sm:text-sm">Har to\'plamda: 3 ta</span>' +
+                        '</div>' +
+                        '<svg viewBox="0 0 496 122" class="w-full h-auto" role="img" aria-label="Tokchada 10 ta qizil va 4 ta ko&#39;k to&#39;plam — jami 42 ta dori qadog&#39;i">' +
+                            stacksHtml +
+                            '<!-- Green Pharmacy Shelf -->' +
+                            '<rect x="10" y="100" width="476" height="14" rx="5" fill="#22c55e" stroke="#15803d" stroke-width="2" />' +
+                        '</svg>' +
+                    '</div>'
+                );
+            }
+
+            /** Helper: draws one brown cardboard box for Q2 */
+            function drawCardboardBox(x, y) {
+                return (
+                    '<g transform="translate(' + x + ',' + y + ')">' +
+                        '<polygon points="0,8 22,0 44,8 22,16" fill="#d97706" stroke="#78350f" stroke-width="1.4" stroke-linejoin="round" />' +
+                        '<polygon points="0,8 22,16 22,38 0,30" fill="#b45309" stroke="#78350f" stroke-width="1.4" stroke-linejoin="round" />' +
+                        '<polygon points="22,16 44,8 44,30 22,38" fill="#92400e" stroke="#78350f" stroke-width="1.4" stroke-linejoin="round" />' +
+                        '<line x1="11" y1="4" x2="33" y2="12" stroke="#fef3c7" stroke-width="2" opacity="0.8" />' +
+                    '</g>'
+                );
+            }
+
+            /** Q2 (Textbook p.39 Ex 6): Exact 3-department thermometer box scheme (2, 3, 4 boxes = 135) */
+            function renderThermometerSchemeSVG() {
+                let boxesHtml = "";
+                const rows = [
+                    { label: "I bo'lim:",   count: 2, y: 16 },
+                    { label: "II bo'lim:",  count: 3, y: 66 },
+                    { label: "III bo'lim:", count: 4, y: 116 }
+                ];
+
+                for (let r = 0; r < rows.length; r++) {
+                    const row = rows[r];
+                    boxesHtml += '<text x="92" y="' + (row.y + 25) + '" text-anchor="end" fill="#0f172a" font-size="16" font-weight="900" font-family="Nunito, sans-serif">' + row.label + '</text>';
+                    for (let c = 0; c < row.count; c++) {
+                        boxesHtml += drawCardboardBox(106 + c * 56, row.y);
+                    }
+                    // Underline bracket per row
+                    const endX = 106 + row.count * 56 - 8;
+                    boxesHtml += '<line x1="104" y1="' + (row.y + 42) + '" x2="' + endX + '" y2="' + (row.y + 42) + '" stroke="#0284c7" stroke-width="2" />';
+                }
+
+                return (
+                    '<div class="w-full max-w-2xl bg-gradient-to-r from-emerald-50 via-teal-50/70 to-sky-50 rounded-3xl border-2 border-emerald-300 p-3 sm:p-4 shadow-inner">' +
+                        '<svg viewBox="0 0 490 172" class="w-full h-auto" role="img" aria-label="I bo&#39;lim 2 quti, II bo&#39;lim 3 quti, III bo&#39;lim 4 quti — jami 135 ta termometr">' +
+                            boxesHtml +
+                            '<!-- Right curly brace + 135 ta termometr -->' +
+                            '<path d="M342,20 C358,20 356,82 368,86 C356,90 358,152 342,152" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round" />' +
+                            '<rect x="376" y="64" width="104" height="44" rx="14" fill="#0284c7" />' +
+                            '<text x="428" y="83" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">135 ta</text>' +
+                            '<text x="428" y="100" text-anchor="middle" fill="#e0f2fe" font-size="12.5" font-weight="800">termometr</text>' +
+                        '</svg>' +
+                    '</div>'
+                );
+            }
+
+            /** Q3 (Textbook p.39 Ex 9): 3 Medical Masks (Ko'k, Oq, Pushti) + cycle arrows + clock 7:00 -> 24:00 */
+            function renderMasksCycleSVG() {
+                const drawMask = function (cx, fill, stroke, label) {
+                    return (
+                        '<g transform="translate(' + cx + ', 44)">' +
+                            '<path d="M-32,-8 C-44,-8 -44,10 -32,10 M32,-8 C44,-8 44,10 32,10" fill="none" stroke="#64748b" stroke-width="2.5" />' +
+                            '<rect x="-32" y="-16" width="64" height="36" rx="10" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.4" />' +
+                            '<line x1="-22" y1="-5" x2="22" y2="-5" stroke="' + stroke + '" stroke-width="1.4" opacity="0.55" />' +
+                            '<line x1="-22" y1="3"  x2="22" y2="3"  stroke="' + stroke + '" stroke-width="1.4" opacity="0.55" />' +
+                            '<line x1="-22" y1="11" x2="22" y2="11" stroke="' + stroke + '" stroke-width="1.4" opacity="0.55" />' +
+                            '<text x="0" y="38" text-anchor="middle" fill="#0f172a" font-size="14.5" font-weight="900">' + label + '</text>' +
+                        '</g>'
+                    );
+                };
+
+                return (
+                    '<div class="w-full max-w-xl bg-gradient-to-r from-sky-50 via-white to-pink-50 rounded-3xl border-2 border-sky-300 p-3.5 shadow-inner">' +
+                        '<svg viewBox="0 0 460 132" class="w-full h-auto" role="img" aria-label="Ko&#39;k, oq, pushti niqoblar har 3 soatda almashtiriladi, 7:00 dan 24:00 gacha">' +
+                            drawMask(82,  "#38bdf8", "#0284c7", "1. Ko'k") +
+                            '<text x="156" y="52" text-anchor="middle" fill="#0284c7" font-size="24" font-weight="900">→</text>' +
+                            drawMask(230, "#ffffff", "#64748b", "2. Oq") +
+                            '<text x="304" y="52" text-anchor="middle" fill="#db2777" font-size="24" font-weight="900">→</text>' +
+                            drawMask(378, "#f472b6", "#be185d", "3. Pushti") +
+                            '<rect x="74" y="96" width="312" height="28" rx="14" fill="#0f172a" />' +
+                            '<text x="230" y="115" text-anchor="middle" fill="#fde047" font-size="13.5" font-weight="900">⏰ 7:00 (ko\'k) → Har 3 soatda → 24:00 (?)</text>' +
+                        '</svg>' +
+                    '</div>'
+                );
+            }
+
+            /** Q4 & Q5 (Bar Chart Diagrams 1 & 2): Crisp Vertical SVG Bar Chart Generator */
+            function renderBarChartSVG(cfg) {
+                const chartHeight = 148;
+                const baseY = 178;
+                const maxVal = cfg.maxVal;
+                const barWidth = 68;
+                const xPositions = [88, 198, 308];
+
+                let gridHtml = "";
+                for (let v = 0; v <= maxVal; v += cfg.step) {
+                    const y = baseY - (v / maxVal) * chartHeight;
+                    gridHtml +=
+                        '<line x1="52" y1="' + y + '" x2="408" y2="' + y + '" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4" />' +
+                        '<text x="44" y="' + (y + 5) + '" text-anchor="end" fill="#475569" font-size="13" font-weight="800">' + v + '</text>';
+                }
+
+                let barsHtml = "";
+                for (let i = 0; i < cfg.bars.length; i++) {
+                    const bar = cfg.bars[i];
+                    const x = xPositions[i];
+                    const h = (bar.value / maxVal) * chartHeight;
+                    const y = baseY - h;
+                    const centerX = x + barWidth / 2;
+
+                    barsHtml +=
+                        '<rect x="' + x + '" y="' + y + '" width="' + barWidth + '" height="' + h + '" rx="10" ry="10" fill="' + bar.fill + '" stroke="' + bar.stroke + '" stroke-width="2.5" />' +
+                        '<text x="' + centerX + '" y="' + (y - 8) + '" text-anchor="middle" fill="' + bar.textColor + '" font-size="16" font-weight="900">' + bar.value + '</text>' +
+                        '<text x="' + centerX + '" y="' + (baseY + 23) + '" text-anchor="middle" fill="#1e293b" font-size="13.5" font-weight="800">' + bar.label + '</text>';
+                }
+
+                return (
+                    '<div class="w-full max-w-lg bg-gradient-to-b from-sky-50 to-teal-50/70 rounded-3xl border-2 border-teal-200 p-3.5 sm:p-4 shadow-inner">' +
+                        '<div class="text-center font-display font-bold text-teal-900 text-base sm:text-lg mb-1">📊 ' + cfg.title + '</div>' +
+                        '<svg viewBox="0 0 432 218" class="w-full h-auto" role="img" aria-label="' + cfg.title + '">' +
+                            gridHtml +
+                            '<line x1="52" y1="22" x2="52" y2="' + baseY + '" stroke="#334155" stroke-width="2.8" stroke-linecap="round" />' +
+                            '<line x1="52" y1="' + baseY + '" x2="412" y2="' + baseY + '" stroke="#334155" stroke-width="2.8" stroke-linecap="round" />' +
+                            barsHtml +
+                        '</svg>' +
+                    '</div>'
+                );
+            }
+
+            /** Q6, Q17, Q18, Q19: Squared Notebook Grid Card */
+            function renderNotebookGridSVG(expr, gridId) {
+                return (
+                    '<div class="w-full max-w-xl bg-sky-50 rounded-3xl border-2 border-sky-300 p-3.5 shadow-inner">' +
+                        '<svg viewBox="0 0 440 112" class="w-full h-auto" role="img" aria-label="Katakli daftarda ' + expr + '">' +
+                            '<defs>' +
+                                '<pattern id="' + gridId + '" width="22" height="22" patternUnits="userSpaceOnUse">' +
+                                    '<path d="M 22 0 L 0 0 0 22" fill="none" stroke="#bae6fd" stroke-width="1.3" />' +
+                                '</pattern>' +
+                            '</defs>' +
+                            '<rect x="6" y="6" width="428" height="100" rx="16" fill="#ffffff" stroke="#38bdf8" stroke-width="2.2" />' +
+                            '<rect x="6" y="6" width="428" height="100" rx="16" fill="url(#' + gridId + ')" />' +
+                            '<text x="220" y="68" text-anchor="middle" fill="#0f172a" font-size="30" font-weight="900" font-family="Fredoka, Nunito, sans-serif">' + expr + '</text>' +
+                        '</svg>' +
+                    '</div>'
+                );
+            }
+
+            /** Q7–Q11: Split Number-Bond Division Diagram (e.g., 52 -> [40] + [12] divided by 4) */
+            function renderSplitDivisionSVG(total, part1, part2, divisor) {
+                return (
+                    '<div class="w-full max-w-lg bg-gradient-to-b from-amber-50 to-sky-50 rounded-3xl border-2 border-amber-300 p-3.5 shadow-inner">' +
+                        '<svg viewBox="0 0 420 144" class="w-full h-auto" role="img" aria-label="' + total + ' ni ' + part1 + ' va ' + part2 + ' ga ajratib ' + divisor + ' ga bo&#39;lish">' +
+                            '<!-- Top Total Pill -->' +
+                            '<rect x="116" y="10" width="76" height="40" rx="12" fill="#0284c7" />' +
+                            '<text x="154" y="38" text-anchor="middle" fill="#ffffff" font-size="25" font-weight="900" font-family="Fredoka, sans-serif">' + total + '</text>' +
+                            '<text x="220" y="38" text-anchor="middle" fill="#0f172a" font-size="26" font-weight="900">:</text>' +
+                            '<rect x="244" y="10" width="54" height="40" rx="12" fill="#f59e0b" />' +
+                            '<text x="271" y="38" text-anchor="middle" fill="#ffffff" font-size="25" font-weight="900" font-family="Fredoka, sans-serif">' + divisor + '</text>' +
+                            '<text x="322" y="38" text-anchor="middle" fill="#64748b" font-size="26" font-weight="900">=</text>' +
+                            '<rect x="344" y="10" width="52" height="40" rx="12" fill="#ef4444" />' +
+                            '<text x="370" y="38" text-anchor="middle" fill="#ffffff" font-size="25" font-weight="900" font-family="Fredoka, sans-serif">?</text>' +
+
+                            '<!-- Split Branches -->' +
+                            '<line x1="140" y1="50" x2="96"  y2="86" stroke="#0284c7" stroke-width="3" stroke-linecap="round" />' +
+                            '<line x1="168" y1="50" x2="212" y2="86" stroke="#10b981" stroke-width="3" stroke-linecap="round" />' +
+
+                            '<rect x="56"  y="86" width="80" height="42" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.4" />' +
+                            '<text x="96"  y="114" text-anchor="middle" fill="#0369a1" font-size="22" font-weight="900" font-family="Fredoka, sans-serif">' + part1 + '</text>' +
+
+                            '<text x="154" y="114" text-anchor="middle" fill="#64748b" font-size="24" font-weight="900">+</text>' +
+
+                            '<rect x="172" y="86" width="80" height="42" rx="12" fill="#d1fae5" stroke="#10b981" stroke-width="2.4" />' +
+                            '<text x="212" y="114" text-anchor="middle" fill="#047857" font-size="22" font-weight="900" font-family="Fredoka, sans-serif">' + part2 + '</text>' +
+                        '</svg>' +
+                    '</div>'
+                );
+            }
+
+            /** Q12 (Textbook p.38 Ex 4): 7 medicine boxes = 91 000 so'm, 3 medicine boxes = ? so'm */
+            function renderMedicinePriceSVG() {
+                const miniBox = function (x, y, col) {
+                    return (
+                        '<rect x="' + x + '" y="' + y + '" width="26" height="22" rx="3" fill="#ffffff" stroke="' + col + '" stroke-width="1.6" />' +
+                        '<rect x="' + x + '" y="' + y + '" width="26" height="7" rx="2" fill="' + col + '" />'
+                    );
+                };
+                let row1 = "";
+                for (let i = 0; i < 7; i++) { row1 += miniBox(18 + i * 32, 22, "#ef4444"); }
+                let row2 = "";
+                for (let i = 0; i < 3; i++) { row2 += miniBox(18 + i * 32, 74, "#0ea5e9"); }
+
+                return (
+                    '<div class="w-full max-w-xl bg-gradient-to-r from-rose-50 via-white to-sky-50 rounded-3xl border-2 border-rose-200 p-3.5 shadow-inner">' +
+                        '<svg viewBox="0 0 430 116" class="w-full h-auto" role="img" aria-label="7 ta dori qadog&#39;i 91 000 so&#39;m, 3 ta dori qadog&#39;i necha so&#39;m">' +
+                            row1 +
+                            '<text x="260" y="39" text-anchor="middle" fill="#64748b" font-size="22" font-weight="900">=</text>' +
+                            '<rect x="282" y="18" width="134" height="30" rx="15" fill="#0284c7" />' +
+                            '<text x="349" y="38" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">91 000 so\'m</text>' +
+
+                            row2 +
+                            '<text x="150" y="91" text-anchor="middle" fill="#64748b" font-size="22" font-weight="900">=</text>' +
+                            '<rect x="176" y="70" width="134" height="30" rx="15" fill="#fef08a" stroke="#dc2626" stroke-width="2.4" />' +
+                            '<text x="243" y="90" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="900">? so\'m</text>' +
+                        '</svg>' +
+                    '</div>'
+                );
+            }
+
+            /** Q13 (Textbook p.38 Ex 5): Descending letter bubbles F(900), A(825), R(790), M(456), A(424)... */
+            function renderPharmacistPuzzleSVG() {
+                const items = [
+                    { l: "F", v: "900", c: "#0ea5e9" },
+                    { l: "A", v: "825", c: "#14b8a6" },
+                    { l: "R", v: "790", c: "#10b981" },
+                    { l: "M", v: "456", c: "#f59e0b" },
+                    { l: "A", v: "424", c: "#f97316" },
+                    { l: "...", v: "↓", c: "#6366f1" }
+                ];
+                let html = "";
+                for (let i = 0; i < items.length; i++) {
+                    const cx = 42 + i * 74;
+                    html +=
+                        '<circle cx="' + cx + '" cy="36" r="24" fill="' + items[i].c + '" stroke="#ffffff" stroke-width="3" />' +
+                        '<text x="' + cx + '" y="44" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900" font-family="Fredoka, sans-serif">' + items[i].l + '</text>' +
+                        '<rect x="' + (cx - 24) + '" y="68" width="48" height="22" rx="11" fill="#ffffff" stroke="' + items[i].c + '" stroke-width="1.8" />' +
+                        '<text x="' + cx + '" y="83.5" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="900">' + items[i].v + '</text>';
+                }
+
+                return (
+                    '<div class="w-full max-w-xl bg-gradient-to-r from-sky-50 via-teal-50 to-amber-50 rounded-3xl border-2 border-sky-300 p-3.5 shadow-inner">' +
+                        '<div class="text-center font-display font-bold text-sky-900 text-xs sm:text-sm mb-1">💊 Kamayish tartibida so\'z hosil qiling</div>' +
+                        '<svg viewBox="0 0 456 100" class="w-full h-auto" role="img" aria-label="Kamayish tartibida harflar: F 900, A 825, R 790, M 456, A 424">' +
+                            html +
+                        '</svg>' +
+                    '</div>'
+                );
+            }
+
+            /** Q14 (Textbook p.39 Ex 7a): Ambulance icons & 4 clinic buildings */
+            function renderAmbulancesClinicsSVG() {
+                let clinicsHtml = "";
+                for (let i = 0; i < 4; i++) {
+                    const cx = 256 + i * 54;
+                    clinicsHtml +=
+                        '<rect x="' + cx + '" y="42" width="42" height="54" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="2" />' +
+                        '<rect x="' + (cx + 15) + '" y="50" width="12" height="4" fill="#ef4444" />' +
+                        '<rect x="' + (cx + 19) + '" y="46" width="4" height="12" fill="#ef4444" />' +
+                        '<rect x="' + (cx + 14) + '" y="74" width="14" height="22" rx="2" fill="#bae6fd" />';
+                }
+
+                return (
+                    '<div class="w-full max-w-2xl bg-gradient-to-r from-sky-50 to-emerald-50 rounded-3xl border-2 border-sky-300 p-3.5 shadow-inner">' +
+                        '<svg viewBox="0 0 480 120" class="w-full h-auto" role="img" aria-label="48 ta tez yordam mashinasi 4 ta klinikaga teng taqsimlandi">' +
+                            '<rect x="16" y="26" width="166" height="72" rx="18" fill="#ffffff" stroke="#ef4444" stroke-width="2.4" />' +
+                            '<text x="99" y="64" text-anchor="middle" font-size="36">🚑</text>' +
+                            '<text x="99" y="88" text-anchor="middle" fill="#be123c" font-size="15" font-weight="900">48 ta mashina</text>' +
+
+                            '<text x="218" y="70" text-anchor="middle" fill="#0284c7" font-size="30" font-weight="900">→</text>' +
+                            clinicsHtml +
+                            '<text x="362" y="114" text-anchor="middle" fill="#0369a1" font-size="14" font-weight="900">4 ta klinika</text>' +
+                        '</svg>' +
+                    '</div>'
+                );
+            }
+
+            /** Q15 (Textbook p.39 Ex 7b): White medical gauze roll labeled 84 m + scissors cutting 6 m */
+            function renderGauzeRollSVG() {
+                return (
+                    '<div class="w-full max-w-xl bg-gradient-to-r from-sky-50 via-white to-teal-50 rounded-3xl border-2 border-teal-300 p-3.5 shadow-inner">' +
+                        '<svg viewBox="0 0 440 116" class="w-full h-auto" role="img" aria-label="84 metr tibbiy doka 6 metrdan bo&#39;laklarga bo&#39;lindi">' +
+                            '<!-- Gauze Roll Cylinder -->' +
+                            '<ellipse cx="64" cy="58" rx="32" ry="34" fill="#f1f5f9" stroke="#64748b" stroke-width="2.4" />' +
+                            '<ellipse cx="64" cy="58" rx="12" ry="13" fill="#cbd5e1" stroke="#64748b" stroke-width="2" />' +
+                            '<!-- Unrolled Gauze Strip -->' +
+                            '<rect x="64" y="64" width="340" height="28" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" />' +
+                            '<line x1="154" y1="64" x2="154" y2="92" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 3" />' +
+                            '<line x1="238" y1="64" x2="238" y2="92" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 3" />' +
+                            '<line x1="322" y1="64" x2="322" y2="92" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 3" />' +
+                            '<text x="196" y="83" text-anchor="middle" fill="#0369a1" font-size="14" font-weight="900">6 m</text>' +
+                            '<text x="280" y="83" text-anchor="middle" fill="#0369a1" font-size="14" font-weight="900">6 m</text>' +
+                            '<text x="154" y="54" text-anchor="middle" font-size="22">✂️</text>' +
+                            '<rect x="210" y="16" width="144" height="30" rx="15" fill="#0d9488" />' +
+                            '<text x="282" y="36" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">Jami: 84 m doka</text>' +
+                        '</svg>' +
+                    '</div>'
+                );
+            }
+
+            /** Q16 (Textbook p.39 Ex 8): Two medicine bottles (80 ta, 56 ta kam) + Kuniga 4 mahal */
+            function renderMedicineBottlesSVG() {
+                const drawBottle = function (cx, capCol, bodyCol, title, subtitle) {
+                    return (
+                        '<g transform="translate(' + cx + ', 14)">' +
+                            '<rect x="-18" y="0" width="36" height="14" rx="4" fill="' + capCol + '" />' +
+                            '<rect x="-26" y="14" width="52" height="62" rx="10" fill="' + bodyCol + '" stroke="#334155" stroke-width="2" />' +
+                            '<rect x="-20" y="28" width="40" height="34" rx="5" fill="#ffffff" />' +
+                            '<text x="0" y="45" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="900">' + title + '</text>' +
+                            '<text x="0" y="58" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="900">' + subtitle + '</text>' +
+                        '</g>'
+                    );
+                };
+
+                return (
+                    '<div class="w-full max-w-xl bg-gradient-to-r from-rose-50 via-amber-50 to-sky-50 rounded-3xl border-2 border-rose-200 p-3.5 shadow-inner">' +
+                        '<svg viewBox="0 0 430 112" class="w-full h-auto" role="img" aria-label="1-flakon 80 ta, 2-flakon 56 ta kam, kuniga 4 mahal">' +
+                            drawBottle(82,  "#0284c7", "#38bdf8", "1-flakon", "80 ta") +
+                            '<text x="150" y="60" text-anchor="middle" fill="#64748b" font-size="24" font-weight="900">+</text>' +
+                            drawBottle(218, "#059669", "#34d399", "2-flakon", "−56 ta") +
+                            '<rect x="282" y="34" width="134" height="44" rx="14" fill="#f59e0b" />' +
+                            '<text x="349" y="54" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="900">💊 Kuniga</text>' +
+                            '<text x="349" y="70" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">4 mahal</text>' +
+                        '</svg>' +
+                    '</div>'
+                );
+            }
+
+            /** Q20 (Textbook p.39 Ex 11): Two digital clocks (10:20 -> 21:50) + ambulance icon */
+            function renderClocksDurationSVG() {
+                return (
+                    '<div class="w-full max-w-xl bg-gradient-to-r from-sky-50 via-indigo-50 to-amber-50 rounded-3xl border-2 border-indigo-200 p-4 shadow-md">' +
+                        '<div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">' +
+                            '<div class="bg-white rounded-2xl px-5 py-3 border-2 border-sky-300 shadow-sm text-center">' +
+                                '<div class="text-xs font-extrabold text-sky-700 uppercase">Boshlanishi</div>' +
+                                '<div class="font-display font-bold text-3xl sm:text-4xl text-sky-900 mt-0.5 tabular-nums">10:20</div>' +
+                            '</div>' +
+                            '<div class="flex flex-col items-center">' +
+                                '<span class="text-3xl">🚑</span>' +
+                                '<span class="font-black text-indigo-600 text-xl">→</span>' +
+                            '</div>' +
+                            '<div class="bg-white rounded-2xl px-5 py-3 border-2 border-indigo-300 shadow-sm text-center">' +
+                                '<div class="text-xs font-extrabold text-indigo-700 uppercase">Tugashi</div>' +
+                                '<div class="font-display font-bold text-3xl sm:text-4xl text-indigo-900 mt-0.5 tabular-nums">21:50</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }
+
+            // =========================================================================
+            // 2. EXACT 20 VERIFIED QUESTIONS (3-sinf Matematika • 20-dars)
+            // =========================================================================
+            const BASE_QUESTIONS = [
+                {
+                    question: "Dorilar har birida 3 tadan qadoq bo'lgan bir xil to'plam qilib tokchaga joylangan. Tokchada jami 42 ta qadoq bor. Nechta to'plam hosil bo'lgan?",
+                    correct: "14 ta",
+                    options: ["14 ta", "12 ta", "16 ta", "13 ta"],
+                    renderVisual: renderMedicineShelfSVG
+                },
+                {
+                    question: "Shifoxonaga 135 ta termometr sotib olindi va qutilarga teng joylashtirildi. I bo'limga 2 ta, II bo'limga 3 ta, III bo'limga 4 ta quti yuborildi. Har bir qutida nechtadan termometr bor?",
+                    correct: "15 ta",
+                    options: ["15 ta", "12 ta", "18 ta", "25 ta"],
+                    renderVisual: renderThermometerSchemeSVG
+                },
+                {
+                    question: "Shifoxonada niqoblar har 3 soatda almashtiriladi: avval ko'k, keyin oq, so'ng pushti. Shifokorlar soat 7:00 da ko'k niqob taqishdi. Yarim tunda (24:00 da) ular qanday rangdagi niqobda bo'lishadi?",
+                    correct: "Pushti niqobda",
+                    options: ["Pushti niqobda", "Ko'k niqobda", "Oq niqobda", "Yashil niqobda"],
+                    renderVisual: renderMasksCycleSVG
+                },
+                {
+                    question: "Diagrammaga qarang. III bo'limga I bo'limga nisbatan nechta ko'p termometr yuborilgan?",
+                    correct: "30 ta",
+                    options: ["30 ta", "15 ta", "45 ta", "25 ta"],
+                    renderVisual: function () {
+                        return renderBarChartSVG({
+                            title: "Bo'limlarga yuborilgan termometrlar soni",
+                            maxVal: 60,
+                            step: 15,
+                            bars: [
+                                { label: "I bo'lim",   value: 30, fill: "#38bdf8", stroke: "#0284c7", textColor: "#0369a1" },
+                                { label: "II bo'lim",  value: 45, fill: "#facc15", stroke: "#ca8a04", textColor: "#a16207" },
+                                { label: "III bo'lim", value: 60, fill: "#10b981", stroke: "#047857", textColor: "#047857" }
+                            ]
+                        });
+                    }
+                },
+                {
+                    question: "Diagrammaga qarang. 1-flakon va 2-flakondagi tabletkalar jami nechta?",
+                    correct: "104 ta",
+                    options: ["104 ta", "94 ta", "128 ta", "114 ta"],
+                    renderVisual: function () {
+                        return renderBarChartSVG({
+                            title: "Flakonlardagi tabletkalar soni",
+                            maxVal: 80,
+                            step: 20,
+                            bars: [
+                                { label: "1-flakon", value: 80, fill: "#0ea5e9", stroke: "#0369a1", textColor: "#0369a1" },
+                                { label: "2-flakon", value: 24, fill: "#f43f5e", stroke: "#be123c", textColor: "#be123c" },
+                                { label: "3-flakon", value: 48, fill: "#14b8a6", stroke: "#0f766e", textColor: "#0f766e" }
+                            ]
+                        });
+                    }
+                },
+                {
+                    question: "Qulay qo'shiluvchilarga ajratib hisoblang: 95 : 5 = (50 + 45) : 5",
+                    correct: "19",
+                    options: ["19", "17", "15", "21"],
+                    renderVisual: function () { return renderNotebookGridSVG("95 : 5 = (50 + 45) : 5 = ?", "nbQ6"); }
+                },
+                {
+                    question: "Bo'linuvchini qulay qo'shiluvchilar yig'indisi ko'rinishida tasvirlab hisoblang: 52 : 4",
+                    correct: "13",
+                    options: ["13", "12", "14", "16"],
+                    renderVisual: function () { return renderSplitDivisionSVG(52, 40, 12, 4); }
+                },
+                {
+                    question: "Ifodaning qiymatini toping: 72 : 6",
+                    correct: "12",
+                    options: ["12", "11", "13", "14"],
+                    renderVisual: function () { return renderSplitDivisionSVG(72, 60, 12, 6); }
+                },
+                {
+                    question: "Ifodaning qiymatini toping: 98 : 7",
+                    correct: "14",
+                    options: ["14", "12", "16", "13"],
+                    renderVisual: function () { return renderSplitDivisionSVG(98, 70, 28, 7); }
+                },
+                {
+                    question: "Ifodaning qiymatini toping: 85 : 5",
+                    correct: "17",
+                    options: ["17", "15", "16", "19"],
+                    renderVisual: function () { return renderSplitDivisionSVG(85, 50, 35, 5); }
+                },
+                {
+                    question: "Ifodaning qiymatini toping: 96 : 8",
+                    correct: "12",
+                    options: ["12", "14", "11", "13"],
+                    renderVisual: function () { return renderSplitDivisionSVG(96, 80, 16, 8); }
+                },
+                {
+                    question: "7 ta qadoq dori uchun 91 000 so'm to'landi. 3 ta shunday qadoq uchun necha so'm to'lash kerak?",
+                    correct: "39 000 so'm",
+                    options: ["39 000 so'm", "27 000 so'm", "36 000 so'm", "42 000 so'm"],
+                    renderVisual: renderMedicinePriceSVG
+                },
+                {
+                    question: "Javoblarni kamayish tartibida joylashtirsak, dorilarni tayyorlash bo'yicha mutaxassis nomi hosil bo'ladi. Bu qaysi so'z?",
+                    correct: "FARMATSEVT",
+                    options: ["FARMATSEVT", "TERAPEVT", "SHIFOKOR", "JARROH"],
+                    renderVisual: renderPharmacistPuzzleSVG
+                },
+                {
+                    question: "48 ta tez yordam mashinasi 4 ta klinikaga teng taqsimlandi. Har bir klinika nechtadan mashina olgan?",
+                    correct: "12 ta",
+                    options: ["12 ta", "14 ta", "11 ta", "16 ta"],
+                    renderVisual: renderAmbulancesClinicsSVG
+                },
+                {
+                    question: "84 m doka 6 m dan qilib bo'laklarga bo'lindi. Nechta bo'lak hosil bo'ldi?",
+                    correct: "14 ta",
+                    options: ["14 ta", "12 ta", "16 ta", "13 ta"],
+                    renderVisual: renderGauzeRollSVG
+                },
+                {
+                    question: "Bemor tabletkalarni kuniga 4 mahal ichishi kerak. Birinchi flakonda 80 ta, ikkinchisida esa undan 56 ta kam tabletka bor. Bemor bu tabletkalarni necha kun ichadi?",
+                    correct: "26 kun",
+                    options: ["26 kun", "24 kun", "20 kun", "28 kun"],
+                    renderVisual: renderMedicineBottlesSVG
+                },
+                {
+                    question: "Bo'lishni qulay usulda bajaring: 76 : 4",
+                    correct: "19",
+                    options: ["19", "18", "17", "16"],
+                    renderVisual: function () { return renderNotebookGridSVG("76 : 4 = ?", "nbQ17"); }
+                },
+                {
+                    question: "Bo'lishni qulay usulda bajaring: 75 : 3",
+                    correct: "25",
+                    options: ["25", "23", "15", "24"],
+                    renderVisual: function () { return renderNotebookGridSVG("75 : 3 = ?", "nbQ18"); }
+                },
+                {
+                    question: "Bo'lishni qulay usulda bajaring: 96 : 4",
+                    correct: "24",
+                    options: ["24", "22", "26", "14"],
+                    renderVisual: function () { return renderNotebookGridSVG("96 : 4 = ?", "nbQ19"); }
+                },
+                {
+                    question: "Tez yordam haydovchisi ishni 10:20 da boshladi va 21:50 da tugatdi. Uning ishi qancha vaqt davom etdi?",
+                    correct: "11 soat 30 daqiqa",
+                    options: ["11 soat 30 daqiqa", "10 soat 30 daqiqa", "11 soat 20 daqiqa", "12 soat 30 daqiqa"],
+                    renderVisual: renderClocksDurationSVG
+                }
+            ];
+
+            const OPTION_LABELS = ["A", "B", "C", "D"];
+            const OPTION_STYLES = [
+                { bg: "bg-sky-100 hover:bg-sky-200", border: "border-sky-300 border-b-4 border-b-sky-400", badge: "bg-sky-500 text-white", text: "text-sky-950" },
+                { bg: "bg-amber-100 hover:bg-amber-200", border: "border-amber-300 border-b-4 border-b-amber-400", badge: "bg-amber-500 text-white", text: "text-amber-950" },
+                { bg: "bg-emerald-100 hover:bg-emerald-200", border: "border-emerald-300 border-b-4 border-b-emerald-400", badge: "bg-emerald-500 text-white", text: "text-emerald-950" },
+                { bg: "bg-rose-100 hover:bg-rose-200", border: "border-rose-300 border-b-4 border-b-rose-400", badge: "bg-rose-500 text-white", text: "text-rose-950" }
+            ];
+
+            // =========================================================================
+            // 3. WEB AUDIO API SOUND ENGINE (Zero external audio URLs)
+            // =========================================================================
+            const SoundEngine = {
+                ctx: null,
+                enabled: true,
+
+                init: function () {
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) {
+                                this.ctx = new AudioCtx();
+                            }
+                        }
+                        if (this.ctx && this.ctx.state === "suspended") {
+                            this.ctx.resume();
+                        }
+                    } catch (err) {
+                        // Gracefully ignore audio context errors
+                    }
+                },
+
+                playTone: function (freq, duration, type, volume, delay) {
+                    if (!this.enabled) return;
+                    const waveType = type || "sine";
+                    const vol = typeof volume === "number" ? volume : 0.18;
+                    const startDelay = typeof delay === "number" ? delay : 0;
+
+                    try {
+                        this.init();
+                        if (!this.ctx) return;
+
+                        const now = this.ctx.currentTime + startDelay;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+
+                        osc.type = waveType;
+                        osc.frequency.setValueAtTime(freq, now);
+
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+
+                        osc.start(now);
+                        osc.stop(now + duration + 0.02);
+                    } catch (err) {
+                        // Gracefully ignore playback errors
+                    }
+                },
+
+                click: function () {
+                    this.playTone(580, 0.06, "triangle", 0.12, 0);
+                },
+
+                correct: function () {
+                    this.playTone(523.25, 0.14, "triangle", 0.22, 0);
+                    this.playTone(659.25, 0.14, "triangle", 0.22, 0.08);
+                    this.playTone(783.99, 0.22, "triangle", 0.24, 0.16);
+                    this.playTone(1046.5, 0.30, "sine", 0.20, 0.24);
+                },
+
+                wrong: function () {
+                    this.playTone(235, 0.15, "sawtooth", 0.10, 0);
+                    this.playTone(175, 0.25, "sawtooth", 0.10, 0.13);
+                },
+
+                tick: function (isEven) {
+                    const freq = isEven ? 920 : 740;
+                    this.playTone(freq, 0.05, "sine", 0.12, 0);
+                },
+
+                timeout: function () {
+                    this.playTone(587.33, 0.16, "triangle", 0.18, 0);
+                    this.playTone(440.00, 0.16, "triangle", 0.18, 0.15);
+                    this.playTone(349.23, 0.30, "sine", 0.18, 0.30);
+                },
+
+                victoryFanfare: function () {
+                    const notes = [
+                        { f: 523.25, d: 0.14, t: 0.00 },
+                        { f: 659.25, d: 0.14, t: 0.12 },
+                        { f: 783.99, d: 0.14, t: 0.24 },
+                        { f: 1046.5, d: 0.42, t: 0.38 },
+                        { f: 783.99, d: 0.14, t: 0.54 },
+                        { f: 1046.5, d: 0.52, t: 0.68 }
+                    ];
+                    for (let i = 0; i < notes.length; i++) {
+                        this.playTone(notes[i].f, notes[i].d, "triangle", 0.22, notes[i].t);
+                    }
+                },
+
+                closingTone: function () {
+                    const notes = [
+                        { f: 440.00, d: 0.18, t: 0.00 },
+                        { f: 392.00, d: 0.18, t: 0.18 },
+                        { f: 349.23, d: 0.22, t: 0.36 },
+                        { f: 329.63, d: 0.38, t: 0.58 }
+                    ];
+                    for (let i = 0; i < notes.length; i++) {
+                        this.playTone(notes[i].f, notes[i].d, "sine", 0.18, notes[i].t);
+                    }
+                }
+            };
+
+            // =========================================================================
+            // 4. APPLICATION STATE & DOM REFERENCES
+            // =========================================================================
+            const QUESTION_TIME = 90;
+            const POINTS_PER_QUESTION = 10;
+            const AUTO_ADVANCE_MS = 950;
+            const TIMEOUT_ADVANCE_MS = 1200;
+
+            const state = {
+                layoutMode: window.innerWidth < 900 ? "phone" : "desktop",
+                teacherName: "",
+                className: "",
+                questions: [],
+                currentIndex: 0,
+                score: 0,
+                correctCount: 0,
+                questionTimeLeft: QUESTION_TIME,
+                totalElapsedSeconds: 0,
+                timerInterval: null,
+                autoAdvanceTimeout: null,
+                answeredCurrent: false,
+                isFinished: false
+            };
+
+            // Header & Mode Switcher elements
+            const topHeader = document.getElementById("topHeader");
+            const headerModeMobileBtn = document.getElementById("headerModeMobileBtn");
+            const headerModeDesktopBtn = document.getElementById("headerModeDesktopBtn");
+            const startModeMobileCard = document.getElementById("startModeMobileCard");
+            const startModeDesktopCard = document.getElementById("startModeDesktopCard");
+
+            // Screens
+            const startScreen = document.getElementById("startScreen");
+            const quizScreen = document.getElementById("quizScreen");
+            const resultScreen = document.getElementById("resultScreen");
+
+            // Sound controls
+            const soundToggleBtn = document.getElementById("soundToggleBtn");
+            const soundIcon = document.getElementById("soundIcon");
+            const soundLabel = document.getElementById("soundLabel");
+
+            // Start screen elements
+            const teacherNameInput = document.getElementById("teacherNameInput");
+            const classInput = document.getElementById("classInput");
+            const classQuickButtons = document.querySelectorAll(".class-chip");
+            const validationBox = document.getElementById("validationBox");
+            const validationText = document.getElementById("validationText");
+            const startQuizBtn = document.getElementById("startQuizBtn");
+
+            // Quiz screen elements
+            const quizCard = document.getElementById("quizCard");
+            const quizLayoutGrid = document.getElementById("quizLayoutGrid");
+            const quizVisualCol = document.getElementById("quizVisualCol");
+            const quizOptionsCol = document.getElementById("quizOptionsCol");
+            const displayTeacherClass = document.getElementById("displayTeacherClass");
+            const questionCounter = document.getElementById("questionCounter");
+            const scoreDisplay = document.getElementById("scoreDisplay");
+            const timerBox = document.getElementById("timerBox");
+            const timerDisplay = document.getElementById("timerDisplay");
+            const timerProgressBar = document.getElementById("timerProgressBar");
+            const questionProgressBar = document.getElementById("questionProgressBar");
+            const progressPercentLabel = document.getElementById("progressPercentLabel");
+            const questionNumberPill = document.getElementById("questionNumberPill");
+            const visualStage = document.getElementById("visualStage");
+            const questionText = document.getElementById("questionText");
+            const optionsGrid = document.getElementById("optionsGrid");
+            const feedbackMessage = document.getElementById("feedbackMessage");
+            const floatingScoreContainer = document.getElementById("floatingScoreContainer");
+
+            // Result screen elements
+            const resultEmoji = document.getElementById("resultEmoji");
+            const resultTeamTitle = document.getElementById("resultTeamTitle");
+            const resultSubReason = document.getElementById("resultSubReason");
+            const evaluationBox = document.getElementById("evaluationBox");
+            const resultStatsGrid = document.getElementById("resultStatsGrid");
+            const finalScoreStat = document.getElementById("finalScoreStat");
+            const finalCorrectStat = document.getElementById("finalCorrectStat");
+            const finalPercentStat = document.getElementById("finalPercentStat");
+            const finalTimeStat = document.getElementById("finalTimeStat");
+            const restartBtn = document.getElementById("restartBtn");
+
+            // =========================================================================
+            // 5. DUAL DISPLAY MODE CONTROLLER (📱 Phone vs 🖥️ Computer / TV)
+            // =========================================================================
+            function applyLayoutMode(mode, playClickSound) {
+                state.layoutMode = mode === "phone" ? "phone" : "desktop";
+                if (playClickSound) {
+                    SoundEngine.click();
+                }
+
+                const isPhone = state.layoutMode === "phone";
+                document.body.classList.toggle("mode-phone", isPhone);
+                document.body.classList.toggle("mode-desktop", !isPhone);
+
+                if (isPhone) {
+                    headerModeMobileBtn.className = "btn-3d px-2.5 sm:px-3.5 py-1.5 rounded-full font-black text-xs sm:text-sm cursor-pointer transition-all flex items-center gap-1 bg-gradient-to-r from-teal-500 to-sky-500 text-white shadow-md";
+                    headerModeDesktopBtn.className = "btn-3d px-2.5 sm:px-3.5 py-1.5 rounded-full font-extrabold text-xs sm:text-sm cursor-pointer transition-all flex items-center gap-1 text-slate-600 hover:bg-slate-100";
+
+                    startModeMobileCard.className = "btn-3d p-3 sm:p-4 rounded-2xl border-2 text-left cursor-pointer transition-all flex items-center gap-3 bg-sky-100 border-sky-500 text-sky-950 ring-4 ring-sky-200 shadow-md";
+                    startModeDesktopCard.className = "btn-3d p-3 sm:p-4 rounded-2xl border-2 text-left cursor-pointer transition-all flex items-center gap-3 bg-slate-50 border-slate-200 text-slate-600 hover:bg-teal-50";
+
+                    // 📱 Phone Mode: compact single-column vertical layout (max-w-md)
+                    topHeader.classList.remove("max-w-6xl");
+                    topHeader.classList.add("max-w-md");
+
+                    startScreen.classList.remove("max-w-3xl");
+                    startScreen.classList.add("max-w-md");
+
+                    quizScreen.classList.remove("max-w-6xl");
+                    quizScreen.classList.add("max-w-md");
+
+                    resultScreen.classList.remove("max-w-3xl");
+                    resultScreen.classList.add("max-w-md");
+
+                    resultStatsGrid.className = "grid grid-cols-2 gap-2.5 mb-6";
+
+                    quizCard.className = "relative bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-white p-4";
+                    quizLayoutGrid.className = "grid grid-cols-1 gap-4";
+                    quizVisualCol.className = "flex flex-col justify-center";
+                    quizOptionsCol.className = "flex flex-col justify-center";
+                    questionText.className = "text-lg sm:text-xl font-bold text-slate-800 leading-snug text-center";
+                    optionsGrid.className = "grid grid-cols-1 gap-2.5";
+                } else {
+                    headerModeDesktopBtn.className = "btn-3d px-2.5 sm:px-3.5 py-1.5 rounded-full font-black text-xs sm:text-sm cursor-pointer transition-all flex items-center gap-1 bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md";
+                    headerModeMobileBtn.className = "btn-3d px-2.5 sm:px-3.5 py-1.5 rounded-full font-extrabold text-xs sm:text-sm cursor-pointer transition-all flex items-center gap-1 text-slate-600 hover:bg-slate-100";
+
+                    startModeDesktopCard.className = "btn-3d p-3 sm:p-4 rounded-2xl border-2 text-left cursor-pointer transition-all flex items-center gap-3 bg-teal-100 border-teal-500 text-teal-950 ring-4 ring-teal-200 shadow-md";
+                    startModeMobileCard.className = "btn-3d p-3 sm:p-4 rounded-2xl border-2 text-left cursor-pointer transition-all flex items-center gap-3 bg-slate-50 border-slate-200 text-slate-600 hover:bg-sky-50";
+
+                    // 🖥️ Computer / TV Mode: wide classroom board layout (max-w-6xl) + 2-col split
+                    topHeader.classList.remove("max-w-md");
+                    topHeader.classList.add("max-w-6xl");
+
+                    startScreen.classList.remove("max-w-md");
+                    startScreen.classList.add("max-w-3xl");
+
+                    quizScreen.classList.remove("max-w-md");
+                    quizScreen.classList.add("max-w-6xl");
+
+                    resultScreen.classList.remove("max-w-md");
+                    resultScreen.classList.add("max-w-3xl");
+
+                    resultStatsGrid.className = "grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6";
+
+                    quizCard.className = "relative bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-white p-5 sm:p-8";
+                    quizLayoutGrid.className = "grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center";
+                    quizVisualCol.className = "lg:col-span-7 flex flex-col justify-center items-center";
+                    quizOptionsCol.className = "lg:col-span-5 flex flex-col justify-center";
+                    questionText.className = "text-2xl sm:text-3xl font-bold text-slate-800 leading-snug text-center mt-1";
+                    optionsGrid.className = "grid grid-cols-1 gap-3.5";
+                }
+
+                updateOptionButtonsForMode();
+            }
+
+            function updateOptionButtonsForMode() {
+                const isPhone = state.layoutMode === "phone";
+                const btns = optionsGrid.querySelectorAll(".option-btn");
+                btns.forEach(function (btn) {
+                    if (isPhone) {
+                        btn.classList.remove("p-5", "text-xl", "sm:text-2xl", "gap-4");
+                        btn.classList.add("p-3.5", "text-base", "sm:text-lg", "gap-3");
+                    } else {
+                        btn.classList.remove("p-3.5", "text-base", "sm:text-lg", "gap-3");
+                        btn.classList.add("p-5", "text-xl", "sm:text-2xl", "gap-4");
+                    }
+                });
+            }
+
+            // =========================================================================
+            // 6. UTILITIES (Fisher-Yates Shuffle & MM:SS Formatter)
+            // =========================================================================
+            function shuffleArray(arr) {
+                const copy = arr.slice();
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const temp = copy[i];
+                    copy[i] = copy[j];
+                    copy[j] = temp;
+                }
+                return copy;
+            }
+
+            /** Shuffles ALL 20 questions AND shuffles all 4 options of every question */
+            function prepareQuizQuestions() {
+                const shuffledQuestions = shuffleArray(BASE_QUESTIONS);
+                return shuffledQuestions.map(function (item) {
+                    const shuffledOptions = shuffleArray(item.options);
+                    return {
+                        question: item.question,
+                        options: shuffledOptions,
+                        correctIndex: shuffledOptions.indexOf(item.correct),
+                        renderVisual: item.renderVisual
+                    };
+                });
+            }
+
+            function formatDuration(totalSeconds) {
+                const safeSec = Math.max(0, totalSeconds);
+                const mins = Math.floor(safeSec / 60);
+                const secs = safeSec % 60;
+                const mm = mins < 10 ? "0" + mins : "" + mins;
+                const ss = secs < 10 ? "0" + secs : "" + secs;
+                return mm + ":" + ss;
+            }
+
+            // =========================================================================
+            // 7. EVENT LISTENERS
+            // =========================================================================
+            headerModeMobileBtn.addEventListener("click", function () { applyLayoutMode("phone", true); });
+            headerModeDesktopBtn.addEventListener("click", function () { applyLayoutMode("desktop", true); });
+            startModeMobileCard.addEventListener("click", function () { applyLayoutMode("phone", true); });
+            startModeDesktopCard.addEventListener("click", function () { applyLayoutMode("desktop", true); });
+
+            soundToggleBtn.addEventListener("click", function () {
+                SoundEngine.enabled = !SoundEngine.enabled;
+                if (SoundEngine.enabled) {
+                    soundIcon.textContent = "🔊";
+                    soundLabel.textContent = "Ovoz";
+                    SoundEngine.click();
+                } else {
+                    soundIcon.textContent = "🔇";
+                    soundLabel.textContent = "Jim";
+                }
+            });
+
+            classQuickButtons.forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    SoundEngine.click();
+                    const selectedClass = btn.getAttribute("data-class");
+                    classInput.value = selectedClass;
+
+                    classQuickButtons.forEach(function (b) {
+                        b.classList.remove("ring-4", "ring-teal-500", "scale-105");
+                    });
+                    btn.classList.add("ring-4", "ring-teal-500", "scale-105");
+                    hideValidation();
+                });
+            });
+
+            classInput.addEventListener("input", function () {
+                const val = classInput.value.trim().toUpperCase();
+                classQuickButtons.forEach(function (b) {
+                    if (b.getAttribute("data-class").toUpperCase() === val) {
+                        b.classList.add("ring-4", "ring-teal-500", "scale-105");
+                    } else {
+                        b.classList.remove("ring-4", "ring-teal-500", "scale-105");
+                    }
+                });
+                hideValidation();
+            });
+
+            teacherNameInput.addEventListener("input", hideValidation);
+
+            teacherNameInput.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") { startQuiz(); }
+            });
+
+            classInput.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") { startQuiz(); }
+            });
+
+            startQuizBtn.addEventListener("click", startQuiz);
+
+            restartBtn.addEventListener("click", function () {
+                SoundEngine.click();
+                stopConfetti();
+                resetToStartScreen();
+            });
+
+            // =========================================================================
+            // 8. CORE QUIZ FLOW
+            // =========================================================================
+            function showValidation(message) {
+                validationText.textContent = message;
+                validationBox.classList.remove("hidden", "animate-shake");
+                void validationBox.offsetWidth;
+                validationBox.classList.add("animate-shake");
+            }
+
+            function hideValidation() {
+                validationBox.classList.add("hidden");
+            }
+
+            function startQuiz() {
+                const teacher = teacherNameInput.value.trim();
+                const cls = classInput.value.trim();
+
+                if (!teacher && !cls) {
+                    SoundEngine.wrong();
+                    showValidation("Iltimos, ustozning ismini va sinfni kiriting!");
+                    teacherNameInput.focus();
+                    return;
+                }
+                if (!teacher) {
+                    SoundEngine.wrong();
+                    showValidation("Iltimos, ustozning ismini kiriting!");
+                    teacherNameInput.focus();
+                    return;
+                }
+                if (!cls) {
+                    SoundEngine.wrong();
+                    showValidation("Iltimos, sinfni tanlang yoki yozing (masalan: 3-A)!");
+                    classInput.focus();
+                    return;
+                }
+
+                SoundEngine.init();
+                SoundEngine.click();
+
+                // Freshly shuffle all 20 questions & all options on every start
+                state.teacherName = teacher;
+                state.className = cls;
+                state.questions = prepareQuizQuestions();
+                state.currentIndex = 0;
+                state.score = 0;
+                state.correctCount = 0;
+                state.questionTimeLeft = QUESTION_TIME;
+                state.totalElapsedSeconds = 0;
+                state.answeredCurrent = false;
+                state.isFinished = false;
+
+                displayTeacherClass.textContent = "Ustoz: " + state.teacherName + " | Sinf: " + state.className;
+                scoreDisplay.textContent = "0";
+
+                startScreen.classList.add("hidden");
+                resultScreen.classList.add("hidden");
+                quizScreen.classList.remove("hidden");
+
+                applyLayoutMode(state.layoutMode, false);
+                renderQuestion();
+            }
+
+            function startQuestionTimer() {
+                clearInterval(state.timerInterval);
+                state.questionTimeLeft = QUESTION_TIME;
+                updateTimerUI(true);
+
+                state.timerInterval = setInterval(function () {
+                    if (state.isFinished || state.answeredCurrent) {
+                        clearInterval(state.timerInterval);
+                        return;
+                    }
+
+                    state.questionTimeLeft -= 1;
+                    updateTimerUI(false);
+
+                    // Subtle tick-tock warning in final 15 seconds
+                    if (state.questionTimeLeft <= 15 && state.questionTimeLeft > 0) {
+                        SoundEngine.tick(state.questionTimeLeft % 2 === 0);
+                    }
+
+                    if (state.questionTimeLeft <= 0) {
+                        clearInterval(state.timerInterval);
+                        handleQuestionTimeout();
+                    }
+                }, 1000);
+            }
+
+            function updateTimerUI(instantReset) {
+                const safeTime = Math.max(0, state.questionTimeLeft);
+                timerDisplay.textContent = safeTime + "s";
+
+                const pct = (safeTime / QUESTION_TIME) * 100;
+                if (instantReset) {
+                    timerProgressBar.style.transition = "none";
+                    timerProgressBar.style.width = "100%";
+                    void timerProgressBar.offsetWidth;
+                    timerProgressBar.style.transition = "width 1s linear";
+                } else {
+                    timerProgressBar.style.width = pct + "%";
+                }
+
+                if (safeTime <= 15) {
+                    timerBox.classList.remove("bg-emerald-500", "bg-amber-500");
+                    timerBox.classList.add("bg-rose-600", "timer-urgent");
+                    timerProgressBar.className = "h-full bg-gradient-to-r from-rose-500 to-red-600 rounded-full";
+                } else if (safeTime <= 35) {
+                    timerBox.classList.remove("bg-emerald-500", "bg-rose-600", "timer-urgent");
+                    timerBox.classList.add("bg-amber-500");
+                    timerProgressBar.className = "h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full";
+                } else {
+                    timerBox.classList.remove("bg-amber-500", "bg-rose-600", "timer-urgent");
+                    timerBox.classList.add("bg-emerald-500");
+                    timerProgressBar.className = "h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-500 rounded-full";
+                }
+            }
+
+            function renderQuestion() {
+                const q = state.questions[state.currentIndex];
+                const total = state.questions.length;
+                state.answeredCurrent = false;
+
+                // Update counters & overall progress bar
+                questionCounter.textContent = (state.currentIndex + 1) + " / " + total;
+                questionNumberPill.textContent = (state.currentIndex + 1) + "-SAVOL";
+                const progressPercent = Math.round((state.currentIndex / total) * 100);
+                questionProgressBar.style.width = progressPercent + "%";
+                progressPercentLabel.textContent = progressPercent + "%";
+
+                // Render rich textbook-accurate SVG illustration
+                visualStage.innerHTML = q.renderVisual();
+
+                // Render question text
+                questionText.textContent = q.question;
+
+                // Clear previous feedback
+                feedbackMessage.textContent = "";
+                feedbackMessage.className = "font-extrabold text-base sm:text-xl text-center";
+
+                // Render 4 colorful 3D option buttons
+                const isPhone = state.layoutMode === "phone";
+                const sizeClasses = isPhone ? "p-3.5 text-base sm:text-lg gap-3" : "p-5 text-xl sm:text-2xl gap-4";
+
+                optionsGrid.innerHTML = "";
+                q.options.forEach(function (optionText, idx) {
+                    const style = OPTION_STYLES[idx];
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "option-btn btn-3d w-full text-left rounded-2xl border-2 " +
+                        sizeClasses + " " + style.bg + " " + style.border + " " + style.text +
+                        " font-black flex items-center shadow-sm cursor-pointer transition-all";
+
+                    const letterSpan = document.createElement("span");
+                    letterSpan.className = "option-letter flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl " +
+                        style.badge + " font-display font-bold text-lg sm:text-xl flex items-center justify-center shadow-sm";
+                    letterSpan.textContent = OPTION_LABELS[idx];
+
+                    const textSpan = document.createElement("span");
+                    textSpan.className = "flex-grow leading-tight";
+                    textSpan.textContent = optionText;
+
+                    const statusSpan = document.createElement("span");
+                    statusSpan.className = "option-status text-2xl flex-shrink-0";
+
+                    btn.appendChild(letterSpan);
+                    btn.appendChild(textSpan);
+                    btn.appendChild(statusSpan);
+
+                    btn.addEventListener("click", function () {
+                        handleOptionSelect(idx);
+                    });
+
+                    optionsGrid.appendChild(btn);
+                });
+
+                // Start fresh 90-second timer for this question
+                startQuestionTimer();
+            }
+
+            function handleQuestionTimeout() {
+                if (state.answeredCurrent || state.isFinished) return;
+                state.answeredCurrent = true;
+                clearInterval(state.timerInterval);
+
+                // Add full 90 seconds spent on this question
+                state.totalElapsedSeconds += QUESTION_TIME;
+
+                const q = state.questions[state.currentIndex];
+                const buttons = optionsGrid.querySelectorAll(".option-btn");
+                const isPhone = state.layoutMode === "phone";
+                const sizeClasses = isPhone ? "p-3.5 text-base sm:text-lg gap-3" : "p-5 text-xl sm:text-2xl gap-4";
+
+                // Update overall progress bar
+                const answeredPercent = Math.round(((state.currentIndex + 1) / state.questions.length) * 100);
+                questionProgressBar.style.width = answeredPercent + "%";
+                progressPercentLabel.textContent = answeredPercent + "%";
+
+                buttons.forEach(function (btn, idx) {
+                    btn.disabled = true;
+                    btn.classList.remove("cursor-pointer", "hover:bg-sky-200", "hover:bg-amber-200", "hover:bg-emerald-200", "hover:bg-rose-200");
+                    const statusEl = btn.querySelector(".option-status");
+                    const letterEl = btn.querySelector(".option-letter");
+
+                    if (idx === q.correctIndex) {
+                        btn.className = "option-btn w-full text-left rounded-2xl border-2 border-emerald-600 border-b-4 bg-emerald-500 text-white font-black flex items-center shadow-lg ring-4 ring-emerald-200 scale-[1.02] transition-all " + sizeClasses;
+                        letterEl.className = "option-letter flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white text-emerald-600 font-display font-bold text-lg sm:text-xl flex items-center justify-center shadow-sm";
+                        statusEl.textContent = "✅";
+                    } else {
+                        btn.classList.add("opacity-50");
+                    }
+                });
+
+                SoundEngine.timeout();
+                feedbackMessage.textContent = "⏰ Vaqt tugadi! To'g'ri javob: " + OPTION_LABELS[q.correctIndex] + " (" + q.options[q.correctIndex] + ")";
+                feedbackMessage.classList.add("text-rose-600");
+
+                clearTimeout(state.autoAdvanceTimeout);
+                state.autoAdvanceTimeout = setTimeout(function () {
+                    goToNextQuestion();
+                }, TIMEOUT_ADVANCE_MS);
+            }
+
+            function handleOptionSelect(selectedIndex) {
+                if (state.answeredCurrent || state.isFinished) return;
+                state.answeredCurrent = true;
+                clearInterval(state.timerInterval);
+
+                // Accumulate elapsed seconds for this question
+                state.totalElapsedSeconds += (QUESTION_TIME - Math.max(0, state.questionTimeLeft));
+
+                const q = state.questions[state.currentIndex];
+                const buttons = optionsGrid.querySelectorAll(".option-btn");
+                const isCorrect = selectedIndex === q.correctIndex;
+                const isPhone = state.layoutMode === "phone";
+                const sizeClasses = isPhone ? "p-3.5 text-base sm:text-lg gap-3" : "p-5 text-xl sm:text-2xl gap-4";
+
+                // Update overall progress bar immediately
+                const answeredPercent = Math.round(((state.currentIndex + 1) / state.questions.length) * 100);
+                questionProgressBar.style.width = answeredPercent + "%";
+                progressPercentLabel.textContent = answeredPercent + "%";
+
+                buttons.forEach(function (btn, idx) {
+                    btn.disabled = true;
+                    btn.classList.remove("cursor-pointer", "hover:bg-sky-200", "hover:bg-amber-200", "hover:bg-emerald-200", "hover:bg-rose-200");
+                    const statusEl = btn.querySelector(".option-status");
+                    const letterEl = btn.querySelector(".option-letter");
+
+                    if (idx === q.correctIndex) {
+                        btn.className = "option-btn w-full text-left rounded-2xl border-2 border-emerald-600 border-b-4 bg-emerald-500 text-white font-black flex items-center shadow-lg ring-4 ring-emerald-200 scale-[1.02] transition-all " + sizeClasses;
+                        letterEl.className = "option-letter flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white text-emerald-600 font-display font-bold text-lg sm:text-xl flex items-center justify-center shadow-sm";
+                        statusEl.textContent = "✅";
+                    } else if (idx === selectedIndex && !isCorrect) {
+                        btn.className = "option-btn animate-shake w-full text-left rounded-2xl border-2 border-rose-600 border-b-4 bg-rose-500 text-white font-black flex items-center shadow-lg transition-all " + sizeClasses;
+                        letterEl.className = "option-letter flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white text-rose-600 font-display font-bold text-lg sm:text-xl flex items-center justify-center shadow-sm";
+                        statusEl.textContent = "❌";
+                    } else {
+                        btn.classList.add("opacity-50");
+                    }
+                });
+
+                if (isCorrect) {
+                    state.score += POINTS_PER_QUESTION;
+                    state.correctCount += 1;
+                    scoreDisplay.textContent = String(state.score);
+                    SoundEngine.correct();
+                    spawnFloatingScore("+10 ball! ⭐");
+                    feedbackMessage.textContent = "🎉 Barakalla! To'g'ri javob (+10 ball)";
+                    feedbackMessage.classList.add("text-emerald-600");
+                } else {
+                    SoundEngine.wrong();
+                    feedbackMessage.textContent = "💡 Noto'g'ri! To'g'ri javob: " + OPTION_LABELS[q.correctIndex] + " (" + q.options[q.correctIndex] + ")";
+                    feedbackMessage.classList.add("text-rose-600");
+                }
+
+                clearTimeout(state.autoAdvanceTimeout);
+                state.autoAdvanceTimeout = setTimeout(function () {
+                    goToNextQuestion();
+                }, AUTO_ADVANCE_MS);
+            }
+
+            function spawnFloatingScore(text) {
+                const el = document.createElement("div");
+                el.className = "float-score whitespace-nowrap bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-display font-bold text-xl sm:text-2xl px-5 py-1.5 rounded-full shadow-xl border-2 border-white";
+                el.textContent = text;
+                floatingScoreContainer.appendChild(el);
+                setTimeout(function () {
+                    if (el.parentNode) {
+                        el.parentNode.removeChild(el);
+                    }
+                }, 1050);
+            }
+
+            function goToNextQuestion() {
+                if (state.isFinished) return;
+                if (state.currentIndex < state.questions.length - 1) {
+                    state.currentIndex += 1;
+                    renderQuestion();
+                } else {
+                    finishQuiz();
+                }
+            }
+
+            function finishQuiz() {
+                if (state.isFinished) return;
+                state.isFinished = true;
+                clearInterval(state.timerInterval);
+                clearTimeout(state.autoAdvanceTimeout);
+
+                const totalQuestions = state.questions.length;
+                const maxScore = totalQuestions * POINTS_PER_QUESTION;
+                const percent = Math.round((state.correctCount / totalQuestions) * 100);
+
+                quizScreen.classList.add("hidden");
+                resultScreen.classList.remove("hidden");
+
+                resultTeamTitle.textContent = state.className + " sinf jamoasi — Ustoz: " + state.teacherName;
+                resultSubReason.textContent = "✅ Barcha 20 ta savol yakunlandi!";
+
+                finalScoreStat.textContent = state.score + " / " + maxScore;
+                finalCorrectStat.textContent = state.correctCount + " / " + totalQuestions;
+                finalPercentStat.textContent = percent + "%";
+                finalTimeStat.textContent = formatDuration(state.totalElapsedSeconds);
+
+                let evalText = "";
+                let evalClasses = "";
+                let emoji = "🏆";
+
+                if (percent >= 90) {
+                    emoji = "🏆";
+                    evalText = "A'lo! Barakalla, jamoa! Ikki xonali sonni bir xonali songa bo'lishni mukammal o'zlashtiribsizlar! 🏆";
+                    evalClasses = "bg-emerald-100 border-emerald-400 text-emerald-900";
+                    SoundEngine.victoryFanfare();
+                    startConfetti();
+                } else if (percent >= 70) {
+                    emoji = "🌟";
+                    evalText = "Juda yaxshi ishladingiz! Yana ozgina mashq qilsangiz, 100% natijaga erishasiz! 🌟";
+                    evalClasses = "bg-sky-100 border-sky-400 text-sky-900";
+                    SoundEngine.victoryFanfare();
+                    startConfetti();
+                } else if (percent >= 50) {
+                    emoji = "💪";
+                    evalText = "Yaxshi harakat! Lekin mavzuni yana bir bor takrorlab, ko'proq misollar yechish kerak! 💪";
+                    evalClasses = "bg-amber-100 border-amber-400 text-amber-900";
+                    SoundEngine.closingTone();
+                } else {
+                    emoji = "📚";
+                    evalText = "Hali ko'proq mashq qilish kerak! Xafa bo'lmang, darslikni yana o'qib, qayta urinib ko'ring! 📚";
+                    evalClasses = "bg-rose-100 border-rose-300 text-rose-900";
+                    SoundEngine.closingTone();
+                }
+
+                resultEmoji.textContent = emoji;
+                evaluationBox.className = "rounded-2xl p-4 sm:p-5 mb-6 border-2 font-extrabold text-lg sm:text-2xl leading-relaxed " + evalClasses;
+                evaluationBox.textContent = evalText;
+            }
+
+            function resetToStartScreen() {
+                clearInterval(state.timerInterval);
+                clearTimeout(state.autoAdvanceTimeout);
+                state.isFinished = false;
+
+                resultScreen.classList.add("hidden");
+                quizScreen.classList.add("hidden");
+                startScreen.classList.remove("hidden");
+                hideValidation();
+            }
+
+            // =========================================================================
+            // 9. RAINBOW CONFETTI CELEBRATION ANIMATION (Responsive Canvas)
+            // =========================================================================
+            const confettiCanvas = document.getElementById("confettiCanvas");
+            const confettiCtx = confettiCanvas.getContext("2d");
+            let confettiParticles = [];
+            let confettiAnimId = null;
+
+            function resizeConfettiCanvas() {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }
+
+            window.addEventListener("resize", resizeConfettiCanvas);
+
+            function startConfetti() {
+                resizeConfettiCanvas();
+                confettiCanvas.classList.remove("hidden");
+                confettiParticles = [];
+
+                const colors = ["#14b8a6", "#38bdf8", "#10b981", "#facc15", "#f43f5e", "#fb923c"];
+                for (let i = 0; i < 125; i++) {
+                    confettiParticles.push({
+                        x: Math.random() * confettiCanvas.width,
+                        y: Math.random() * -confettiCanvas.height,
+                        w: Math.random() * 11 + 6,
+                        h: Math.random() * 7 + 4,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        vy: Math.random() * 3.5 + 2.2,
+                        vx: (Math.random() - 0.5) * 2.6,
+                        angle: Math.random() * 360,
+                        spin: (Math.random() - 0.5) * 8
+                    });
+                }
+
+                if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+                animateConfetti();
+            }
+
+            function animateConfetti() {
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+                for (let i = 0; i < confettiParticles.length; i++) {
+                    const p = confettiParticles[i];
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.angle += p.spin;
+
+                    if (p.y > confettiCanvas.height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * confettiCanvas.width;
+                    }
+
+                    confettiCtx.save();
+                    confettiCtx.translate(p.x, p.y);
+                    confettiCtx.rotate((p.angle * Math.PI) / 180);
+                    confettiCtx.fillStyle = p.color;
+                    confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    confettiCtx.restore();
+                }
+
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            }
+
+            function stopConfetti() {
+                if (confettiAnimId) {
+                    cancelAnimationFrame(confettiAnimId);
+                    confettiAnimId = null;
+                }
+                confettiCanvas.classList.add("hidden");
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+
+            // Initialize default display mode based on viewport width (<900px = phone, >=900px = desktop)
+            applyLayoutMode(state.layoutMode, false);
+        })();
+    </script>
+</body>
+</html>
