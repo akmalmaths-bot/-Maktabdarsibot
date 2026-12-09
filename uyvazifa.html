@@ -331,7 +331,7 @@
             <input type="text" id="prof-region" placeholder="Viloyat (masalan: Toshkent sh.)">
             <input type="text" id="prof-district" placeholder="Tuman (masalan: Uchtepa)">
             <input type="text" id="prof-school" placeholder="Maktab (masalan: 283-maktab)">
-            <input type="text" id="prof-class-letter" placeholder="Sinf (masalan: 3-A, 4-B...)">
+            <input type="text" id="prof-class-letter" placeholder="Bo'lim (masalan: A, B...)">
             <input type="text" id="prof-father" placeholder="Otasining ismi">
             <input type="text" id="prof-mother" placeholder="Onasining ismi">
             <button class="feature-btn" onclick="saveStudentProfileInfo()">💾 Saqlash</button>
@@ -367,7 +367,7 @@
         </div>
     </div>
 
-    <!-- 💳 OYLIK TO'LOV QULFI OYNASI (Rasmsiz, tez) -->
+    <!-- 💳 OYLIK TO'LOV QULFI OYNASI -->
     <div class="auth-container" id="payment-lock-screen" style="display:none;">
         <div style="font-size:60px; margin-bottom:10px;">🔒</div>
         <h1 style="color:#dc2626; margin-top:0;">Oylik to'lovingiz yakunlandi!</h1>
@@ -378,18 +378,16 @@
         <button class="back-btn" onclick="logoutStudent()">Chiqish</button>
     </div>
 
-    <!-- 1. SINF TANLASH -->
+    <!-- 1. GURUH TANLASH (I-Guruh va II-Guruh) -->
     <div class="auth-container" id="class-selection" style="display:none;">
         <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
             <button class="icon-circle-btn" onclick="toggleTheme()" title="Kun/Tun rejimi">🌙</button>
         </div>
         <h1>🌟 Matematika Platformasi</h1>
-        <p style="color:var(--text-muted); font-weight:700; margin-bottom:20px;">Sinfingizni tanlang va bilimlar olamiga kiring!</p>
+        <p style="color:var(--text-muted); font-weight:700; margin-bottom:20px;">Guruhingizni tanlang va bilimlar olamiga kiring!</p>
         <div class="btn-grid">
-            <button class="class-btn" onclick="openStudentLogin('2')">🎒 2-sinf</button>
-            <button class="class-btn" onclick="openStudentLogin('3')">📚 3-sinf</button>
-            <button class="class-btn" onclick="openStudentLogin('4')">🚀 4-sinf</button>
-            <button class="class-btn" onclick="openStudentLogin('5')">🎓 5-sinf</button>
+            <button class="class-btn" onclick="openStudentLogin('4')">🚀 I-Guruh</button>
+            <button class="class-btn" onclick="openStudentLogin('2')">🎒 II-Guruh</button>
         </div>
         <button class="admin-btn" onclick="openAdminLogin()">⚙️ Ustoz (Admin) Paneli</button>
     </div>
@@ -416,7 +414,7 @@
             <button class="admin-btn" id="admin-bday-req-btn" onclick="showAdminSection('bday-requests-panel')">🎂 Tug'ilgan kun so'rovlari (0)</button>
             <button class="feature-btn" onclick="showAdminSection('homework-upload')">📝 Uyga vazifa yuklash / jarima</button>
             <button class="feature-btn" onclick="showAdminSection('video-upload')">🎬 Video yuklash / o'chirish</button>
-            <button class="feature-btn" onclick="showAdminSection('coin-management')">🪙 Coin berish / olish (Sinf/O'quvchi)</button>
+            <button class="feature-btn" onclick="showAdminSection('coin-management')">🪙 Coin berish / olish (Guruh/O'quvchi)</button>
             <button class="feature-btn" onclick="showAdminSection('hw-status-panel')">📊 Uy vazifasi nazorati</button>
             <button class="feature-btn" onclick="openAdminLeaderboard()">🏆 Umumiy Reyting</button>
             <button class="class-btn" onclick="cleanHeavyDatabaseData()">⚡ Bazani tozalash (Tezlashtirish)</button>
@@ -435,9 +433,9 @@
             </div>
             <h4>O'quvchilar to'lov holati:</h4>
             <select id="pay-filter-grade" onchange="renderPaymentsList()">
-                <option value="all">Barcha sinflar</option>
-                <option value="2">2-sinf</option><option value="3">3-sinf</option>
-                <option value="4">4-sinf</option><option value="5">5-sinf</option>
+                <option value="all">Barcha guruhlar</option>
+                <option value="4">I-Guruh</option>
+                <option value="2">II-Guruh</option>
             </select>
             <ul id="admin-payments-list"></ul>
             <button class="back-btn" onclick="closeAdminSection()">Ortga</button>
@@ -456,9 +454,9 @@
             <div class="add-student-form">
                 <input type="text" id="new-std-name" placeholder="Ism va familiya...">
                 <select id="new-std-grade">
-                    <option value="">Sinfni tanlang</option>
-                    <option value="2">2-sinf</option><option value="3">3-sinf</option>
-                    <option value="4">4-sinf</option><option value="5">5-sinf</option>
+                    <option value="">Guruhni tanlang</option>
+                    <option value="4">I-Guruh</option>
+                    <option value="2">II-Guruh</option>
                 </select>
                 <input type="text" id="new-std-pass" placeholder="Parol (bir xil bo'lsa ham bo'ladi)...">
                 <button class="add-btn" onclick="addNewStudent()">➕ O'quvchi qo'shish (+12 dars)</button>
@@ -467,14 +465,14 @@
             <button class="back-btn" onclick="closeAdminSection()">Ortga</button>
         </div>
 
-        <!-- Uyga vazifa yuklash (Rasmsiz, tez) -->
+        <!-- Uyga vazifa yuklash -->
         <div id="homework-upload" class="panel-section">
             <h3>📝 Uyga vazifa yuklash</h3>
             <div style="background: var(--bg-subtle); padding: 14px; border-radius: 16px; margin-bottom: 14px;">
                 <select id="hw-target-grade" onchange="renderAdminExistingUploads('homework')">
-                    <option value="">Sinfni tanlang...</option>
-                    <option value="2">2-sinf</option><option value="3">3-sinf</option>
-                    <option value="4">4-sinf</option><option value="5">5-sinf</option>
+                    <option value="">Guruhni tanlang...</option>
+                    <option value="4">I-Guruh</option>
+                    <option value="2">II-Guruh</option>
                 </select>
                 <div class="grid-2col">
                     <select id="hw-target-month" class="dynamic-month-select" onchange="updateAdminLessonSelect('hw-target-month', 'hw-target-lesson')"></select>
@@ -515,9 +513,9 @@
             <h3>🎬 Video dars yuklash</h3>
             <div style="background: var(--bg-subtle); padding: 14px; border-radius: 16px; margin-bottom: 14px;">
                 <select id="vid-target-grade" onchange="renderAdminExistingUploads('video')">
-                    <option value="">Sinfni tanlang...</option>
-                    <option value="2">2-sinf</option><option value="3">3-sinf</option>
-                    <option value="4">4-sinf</option><option value="5">5-sinf</option>
+                    <option value="">Guruhni tanlang...</option>
+                    <option value="4">I-Guruh</option>
+                    <option value="2">II-Guruh</option>
                 </select>
                 <div class="grid-2col">
                     <select id="vid-target-month" class="dynamic-month-select" onchange="updateAdminLessonSelect('vid-target-month', 'vid-target-lesson')"></select>
@@ -541,12 +539,12 @@
         <div id="coin-management" class="panel-section">
             <h3>🪙 Coin berish / olish</h3>
             <select id="coin-grade-select" onchange="loadStudentsForCoinAdmin()">
-                <option value="">Sinfni tanlang</option>
-                <option value="2">2-sinf</option><option value="3">3-sinf</option>
-                <option value="4">4-sinf</option><option value="5">5-sinf</option>
+                <option value="">Guruhni tanlang</option>
+                <option value="4">I-Guruh</option>
+                <option value="2">II-Guruh</option>
             </select>
             <select id="coin-student-select">
-                <option value="">O'quvchini yoki Butun sinfni tanlang</option>
+                <option value="">O'quvchini yoki Butun guruhni tanlang</option>
             </select>
             <select id="coin-action-select">
                 <option value="give">➕ Coin berish</option> 
@@ -560,10 +558,10 @@
         <!-- Uy vazifasi nazorati -->
         <div id="hw-status-panel" class="panel-section">
             <h3>📊 Uy vazifasini tekshirish</h3>
-            <select id="status-grade-select">
-                <option value="">Sinfni tanlang</option>
-                <option value="2">2-sinf</option><option value="3">3-sinf</option>
-                <option value="4">4-sinf</option><option value="5">5-sinf</option>
+            <select id="status-grade-select" onchange="document.getElementById('hw-status-list').innerHTML=''">
+                <option value="">Guruhni tanlang</option>
+                <option value="4">I-Guruh</option>
+                <option value="2">II-Guruh</option>
             </select>
             <div class="grid-2col">
                 <select id="status-month-select" class="dynamic-month-select" onchange="updateAdminLessonSelect('status-month-select', 'status-lesson-select')"></select>
@@ -584,7 +582,7 @@
 
     <!-- 5. O'QUVCHI KIRISH -->
     <div class="auth-container" id="student-selection" style="display:none;">
-        <h1>Ismingizni tanlang</h1>
+        <h1 id="student-selection-title">Ismingizni tanlang</h1>
         <ul id="students-list"></ul>
         <button class="back-btn" onclick="goBack('class-selection')">Ortga</button>
     </div>
@@ -601,7 +599,7 @@
         
         <div class="app-topbar">
             <div class="topbar-left">
-                <div class="grade-pill">🎓 <span id="top-grade-label">4-sinf</span></div>
+                <div class="grade-pill">🎓 <span id="top-grade-label">I-Guruh</span></div>
                 <button class="icon-circle-btn" onclick="toggleTheme()" id="theme-toggle-btn" title="Kun/Tun">🌙</button>
                 <button class="icon-circle-btn" onclick="openNotifModal()" title="Xabarlar">
                     🔔 <span id="notif-badge-count" class="notif-badge">0</span>
@@ -779,12 +777,12 @@
             </div>
         </div>
 
-        <!-- TAB 5: TARTIBLI PROFIL (Rasmsiz va Tarixsiz) -->
+        <!-- TAB 5: TARTIBLI PROFIL -->
         <div id="tab-profil" class="tab-view">
             <div class="profile-card">
                 <div class="avatar-circle">👦</div>
                 <h2 id="profile-name" style="margin:6px 0 2px;">O'quvchi Ismi</h2>
-                <div id="profile-grade" style="color:var(--text-muted); font-weight:700; font-size:15px; margin-bottom:14px;">4-sinf o'quvchisi</div>
+                <div id="profile-grade" style="color:var(--text-muted); font-weight:700; font-size:15px; margin-bottom:14px;">I-Guruh o'quvchisi</div>
 
                 <div class="grid-2col" style="margin-bottom:10px;">
                     <div style="background:#fef3c7; padding:12px; border-radius:16px;">
@@ -851,7 +849,10 @@
         };
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
-        const ALL_GRADES = ["2", "3", "4", "5"];
+
+        // Ichki kalitlar: "4" = I-Guruh (eski 4 va 5-sinflar, 4-sinf darslari saqlanadi), "2" = II-Guruh (eski 2-sinf)
+        const ALL_GROUPS = ["4", "2"];
+        function getGroupName(g) { return String(g) === "4" ? "I-Guruh" : "II-Guruh"; }
 
         // --- LOTIN / KIRILL ---
         let currentScript = localStorage.getItem('scriptMode') || 'lat';
@@ -965,7 +966,7 @@
 
         // --- MA'LUMOTLAR ---
         let platformData = { 
-            students: { "2": [], "3": [], "4": [], "5": [] }, 
+            students: { "4": [], "2": [] }, 
             homeworks: {}, videos: {}, notifications: [],
             settings: { cardNumber: "8600 **** **** ****", monthlyPrice: "100 000 so'm" }
         };
@@ -1017,9 +1018,53 @@
             return Math.max(hMax, vMax) + 1;
         }
 
-        // Baza hajmini kichraytirish (eski rasmlar va tarixlarni tozalash)
+        // --- AVTOMATIK MIGRATSIYA VA NORMALIZATSIYA ---
+        // 5-sinf o'quvchilarini I-Guruh ("4") ga qo'shadi, 3 va 5-sinf bo'limlari hamda 5-sinf eski darslarini o'chiradi
+        function normalizeGroupsAndClean(data) {
+            let changed = false;
+            if (!data.students) { data.students = {}; changed = true; }
+            if (!data.homeworks) { data.homeworks = {}; changed = true; }
+            if (!data.videos) { data.videos = {}; changed = true; }
+            if (!data.notifications) { data.notifications = []; changed = true; }
+            if (!data.settings) { data.settings = { cardNumber: "8600 **** **** ****", monthlyPrice: "100 000 so'm" }; changed = true; }
+
+            if (!Array.isArray(data.students["4"])) { data.students["4"] = []; changed = true; }
+            if (!Array.isArray(data.students["2"])) { data.students["2"] = []; changed = true; }
+
+            // 5-sinf o'quvchilarini I-Guruh ("4") ga birlashtirish
+            if (Array.isArray(data.students["5"]) && data.students["5"].length > 0) {
+                data.students["5"].forEach(st => {
+                    if (!data.students["4"].some(x => String(x.id) === String(st.id))) {
+                        data.students["4"].push(st);
+                    }
+                });
+                changed = true;
+            }
+
+            // 3-sinf va 5-sinf kalitlarini (o'quvchilar, uy ishilari, videolar) butkul o'chirish
+            ["3", "5"].forEach(oldKey => {
+                if (data.students.hasOwnProperty(oldKey)) { delete data.students[oldKey]; changed = true; }
+                if (data.homeworks.hasOwnProperty(oldKey)) { delete data.homeworks[oldKey]; changed = true; }
+                if (data.videos.hasOwnProperty(oldKey)) { delete data.videos[oldKey]; changed = true; }
+            });
+
+            // Bildirishnomalarni moslash
+            if (Array.isArray(data.notifications)) {
+                const origLen = data.notifications.length;
+                data.notifications = data.notifications
+                    .filter(n => String(n.grade) !== "3")
+                    .map(n => {
+                        if (String(n.grade) === "5") { changed = true; return { ...n, grade: "4" }; }
+                        return n;
+                    });
+                if (data.notifications.length !== origLen) changed = true;
+            }
+
+            return changed;
+        }
+
         function stripHeavyFields(data) {
-            ALL_GRADES.forEach(g => {
+            ALL_GROUPS.forEach(g => {
                 (data.students?.[g] || []).forEach(s => {
                     delete s.avatar;
                     delete s.history;
@@ -1034,27 +1079,43 @@
                 });
                 const hws = data.homeworks?.[g] || {};
                 Object.keys(hws).forEach(k => {
-                    if (hws[k]?.questions) {
-                        hws[k].questions.forEach(q => delete q.image);
-                    }
+                    if (hws[k]?.questions) hws[k].questions.forEach(q => delete q.image);
                 });
             });
         }
 
         function cleanHeavyDatabaseData() {
-            if (!confirm("Bazadagi eski rasmlar va tarixlar o'chirilib, sayt tezlashtiriladi. O'quvchilar, coinlar va darslar o'chmaydi. Davom etamizmi?")) return;
+            if (!confirm("Bazadagi eski rasmlar, tarixlar hamda 3/5-sinf qoldiqlari tozalanadi. I-Guruh (4-sinf darslari + 4-5 o'quvchilari) va II-Guruh saqlanadi. Davom etamizmi?")) return;
             safeUpdateDB(data => {
+                normalizeGroupsAndClean(data);
                 stripHeavyFields(data);
-            }).then(() => alert("Baza muvaffaqiyatli tozalandi! Endi sayt juda tez ishlaydi ⚡")).catch(()=>{});
+            }).then(() => alert("Baza muvaffaqiyatli tozalandi va optimallashtirildi! ⚡")).catch(()=>{});
         }
 
-        // --- TEZKOR YUKLASH (Avval keshdan darhol ochadi, keyin bazadan yangilaydi) ---
+        // Barcha admin ko'rinishlarini bir vaqtda yangilash (o'quvchi qo'shilganda/o'chirilganda hamma joyda darhol yangilanishi uchun)
+        function refreshAllAdminViews() {
+            updateAdminBadges();
+            if (document.getElementById('students-management').style.display === 'block') renderAdminStudentsList();
+            if (document.getElementById('payments-panel').style.display === 'block') renderPaymentsList();
+            if (document.getElementById('bday-requests-panel').style.display === 'block') renderBdayRequests();
+            if (document.getElementById('coin-management').style.display === 'block') loadStudentsForCoinAdmin();
+            if (document.getElementById('hw-status-panel').style.display === 'block') {
+                const g = document.getElementById('status-grade-select').value;
+                const l = document.getElementById('status-lesson-select').value;
+                if (g && l !== "") checkHwStatus();
+                else document.getElementById('hw-status-list').innerHTML = '';
+            }
+            if (document.getElementById('admin-leaderboard-panel').style.display === 'block') renderAdminLeaderboardList();
+        }
+
+        // --- TEZKOR YUKLASH ---
         async function loadInitialData(isManual = false) {
             if (!isManual) {
                 const cached = localStorage.getItem('cachedPlatformData');
                 if (cached) {
                     try {
                         platformData = JSON.parse(cached);
+                        normalizeGroupsAndClean(platformData);
                         document.getElementById('loading-screen').style.display = 'none';
                         updateAdminBadges();
                         checkAutoLogin();
@@ -1065,14 +1126,17 @@
             try {
                 const doc = await docRef.get();
                 if (doc.exists) {
-                    platformData = doc.data();
-                    if(!platformData.students) platformData.students = {};
-                    ALL_GRADES.forEach(g => { if(!platformData.students[g]) platformData.students[g] = []; });
-                    if(!platformData.homeworks) platformData.homeworks = {};
-                    if(!platformData.videos) platformData.videos = {};
-                    if(!platformData.notifications) platformData.notifications = [];
-                    if(!platformData.settings) platformData.settings = { cardNumber: "8600 **** **** ****", monthlyPrice: "100 000 so'm" };
+                    const raw = doc.data();
+                    const needsMigration = normalizeGroupsAndClean(raw);
+                    stripHeavyFields(raw);
+                    platformData = raw;
                     localStorage.setItem('cachedPlatformData', JSON.stringify(platformData));
+
+                    // Agar 3-sinf yoki 5-sinf hali bazada bo'lsa, bir marta avtomatik yangilab saqlab qo'yamiz
+                    if (needsMigration) {
+                        const clean = JSON.parse(JSON.stringify(platformData));
+                        docRef.set(clean).catch(()=>{});
+                    }
                 }
                 if (isManual) showRewardCelebration("Yangilandi!", "✅ Tayyor", "Ma'lumotlar yangilandi.", "🔄", false);
             } catch (e) {
@@ -1080,18 +1144,16 @@
             }
 
             document.getElementById('loading-screen').style.display = 'none';
-            updateAdminBadges();
+            refreshAllAdminViews();
 
             if (currentGrade && currentStudent) {
-                const upd = platformData.students[currentGrade]?.find(s => s.id === currentStudent.id);
+                const upd = platformData.students[currentGrade]?.find(s => String(s.id) === String(currentStudent.id));
                 if (upd) { currentStudent = upd; checkStudentAccessAndRender(); }
                 else { logoutStudent(); return; }
             } else if (!isManual) {
                 checkAutoLogin();
             }
 
-            if (document.getElementById('students-management').style.display === 'block') renderAdminStudentsList();
-            if (document.getElementById('payments-panel').style.display === 'block') renderPaymentsList();
             if (currentScript === 'cyr') applyScriptToDOM();
         }
 
@@ -1102,14 +1164,10 @@
             try {
                 const doc = await docRef.get();
                 let sData = doc.exists ? doc.data() : platformData;
-                if(!sData.students) sData.students = {};
-                ALL_GRADES.forEach(g => { if(!sData.students[g]) sData.students[g] = []; });
-                if(!sData.homeworks) sData.homeworks = {};
-                if(!sData.videos) sData.videos = {};
-                if(!sData.notifications) sData.notifications = [];
-                if(!sData.settings) sData.settings = { cardNumber: "8600 **** **** ****", monthlyPrice: "100 000 so'm" };
+                normalizeGroupsAndClean(sData);
 
                 cb(sData);
+                normalizeGroupsAndClean(sData);
                 stripHeavyFields(sData);
                 if (sData.notifications.length > 20) sData.notifications = sData.notifications.slice(-20);
 
@@ -1117,15 +1175,14 @@
                 await docRef.set(clean);
                 platformData = clean;
                 localStorage.setItem('cachedPlatformData', JSON.stringify(clean));
-                updateAdminBadges();
+
+                refreshAllAdminViews();
 
                 if (currentGrade && currentStudent) {
-                    currentStudent = platformData.students[currentGrade].find(s => s.id === currentStudent.id) || currentStudent;
-                    updateStudentUI();
+                    const found = platformData.students[currentGrade]?.find(s => String(s.id) === String(currentStudent.id));
+                    if (found) { currentStudent = found; updateStudentUI(); }
+                    else logoutStudent();
                 }
-                if (document.getElementById('students-management').style.display === 'block') renderAdminStudentsList();
-                if (document.getElementById('payments-panel').style.display === 'block') renderPaymentsList();
-                if (document.getElementById('bday-requests-panel').style.display === 'block') renderBdayRequests();
             } catch (e) {
                 alert("Saqlashda xatolik: internetni tekshiring.");
                 throw e;
@@ -1146,8 +1203,18 @@
             const saved = localStorage.getItem('loggedInStudent');
             if(saved) {
                 const d = JSON.parse(saved);
-                const st = platformData.students[d.grade]?.find(s => s.id === d.id);
-                if(st) { currentGrade = String(d.grade); currentStudent = st; enterStudentApp(); return; }
+                let g = String(d.grade);
+                if (g === "5") {
+                    g = "4";
+                    localStorage.setItem('loggedInStudent', JSON.stringify({ grade: "4", id: d.id }));
+                }
+                if (!ALL_GROUPS.includes(g)) {
+                    localStorage.removeItem('loggedInStudent');
+                    switchToView('class-selection');
+                    return;
+                }
+                const st = platformData.students[g]?.find(s => String(s.id) === String(d.id));
+                if(st) { currentGrade = g; currentStudent = st; enterStudentApp(); return; }
             }
             switchToView('class-selection');
         }
@@ -1172,6 +1239,10 @@
                 document.getElementById('admin-price-input').value = platformData.settings?.monthlyPrice || "100 000 so'm";
                 renderPaymentsList();
             }
+            if (id === 'coin-management') loadStudentsForCoinAdmin();
+            if (id === 'hw-status-panel') {
+                document.getElementById('hw-status-list').innerHTML = '';
+            }
             if (id === 'homework-upload') renderAdminExistingUploads('homework');
             if (id === 'video-upload') renderAdminExistingUploads('video');
         }
@@ -1182,7 +1253,7 @@
 
         function updateAdminBadges() {
             let bCount = 0;
-            ALL_GRADES.forEach(g => (platformData.students[g] || []).forEach(s => { if (s.pendingBirthday) bCount++; }));
+            ALL_GROUPS.forEach(g => (platformData.students[g] || []).forEach(s => { if (s.pendingBirthday) bCount++; }));
             const bBtn = document.getElementById('admin-bday-req-btn');
             if (bBtn) bBtn.innerText = `🎂 Tug'ilgan kun so'rovlari (${bCount})`;
         }
@@ -1199,9 +1270,9 @@
         function renderPaymentsList() {
             const filterG = document.getElementById('pay-filter-grade').value;
             const list = document.getElementById('admin-payments-list'); list.innerHTML = '';
-            const grades = filterG === 'all' ? ALL_GRADES : [filterG];
+            const groups = filterG === 'all' ? ALL_GROUPS : [filterG];
 
-            grades.forEach(g => {
+            groups.forEach(g => {
                 const totalLes = getGradeTotalLessons(g);
                 (platformData.students[g] || []).forEach(s => {
                     const hasLimit = typeof s.paidUntilLesson === 'number';
@@ -1214,10 +1285,10 @@
 
                     list.innerHTML += `
                         <li>
-                            <div class="li-header"><strong>${s.name} (${g}-sinf)</strong> ${statusBadge}</div>
+                            <div class="li-header"><strong>${s.name} (${getGroupName(g)})</strong> ${statusBadge}</div>
                             <div class="li-actions">
-                                <button class="feature-btn" style="width:auto; padding:6px 10px; font-size:12px;" onclick="markStudentPaid('${g}', ${s.id})">✅ To'ladi (+12 dars)</button>
-                                <button class="danger-btn" onclick="markStudentUnpaid('${g}', ${s.id})">🔒 Tugadi</button>
+                                <button class="feature-btn" style="width:auto; padding:6px 10px; font-size:12px;" onclick="markStudentPaid('${g}', '${s.id}')">✅ To'ladi (+12 dars)</button>
+                                <button class="danger-btn" onclick="markStudentUnpaid('${g}', '${s.id}')">🔒 Tugadi</button>
                             </div>
                         </li>`;
                 });
@@ -1227,19 +1298,19 @@
         function markStudentPaid(g, sid) {
             const totalLes = getGradeTotalLessons(g);
             safeUpdateDB(data => {
-                const s = data.students[g].find(x => x.id === sid);
+                const s = data.students[g].find(x => String(x.id) === String(sid));
                 if (s) { s.isBlocked = false; s.paidUntilLesson = totalLes + 12; }
             }).then(() => alert("To'lov tasdiqlandi (+12 dars)! ✅")).catch(()=>{});
         }
 
         function markStudentUnpaid(g, sid) {
             safeUpdateDB(data => {
-                const s = data.students[g].find(x => x.id === sid);
+                const s = data.students[g].find(x => String(x.id) === String(sid));
                 if (s) { s.isBlocked = true; s.paidUntilLesson = getGradeTotalLessons(g); }
             }).then(() => alert("O'quvchi qulflandi.")).catch(()=>{});
         }
 
-        // --- O'QUVCHILAR VA PAROLLAR ---
+        // --- O'QUVCHILARNI QO'SHISH VA BUTKUL O'CHIRISH ---
         function addNewStudent() {
             const name = document.getElementById('new-std-name').value.trim();
             const grade = document.getElementById('new-std-grade').value;
@@ -1259,41 +1330,49 @@
             }).then(() => {
                 document.getElementById('new-std-name').value = "";
                 document.getElementById('new-std-pass').value = "";
-                alert("O'quvchi qo'shildi (+12 dars)! ✅");
+                alert("O'quvchi barcha bo'limlarga qo'shildi (+12 dars)! ✅");
             }).catch(()=>{});
         }
 
         function changeStudentPassword(grade, studentId) {
-            const s = platformData.students[grade]?.find(x => x.id === studentId);
+            const s = platformData.students[grade]?.find(x => String(x.id) === String(studentId));
             if (!s) return;
             const newPass = prompt(`${s.name} uchun yangi parol:`, s.password);
             if (newPass && newPass.trim()) {
                 safeUpdateDB(data => {
-                    const st = data.students[grade].find(x => x.id === studentId);
+                    const st = data.students[grade].find(x => String(x.id) === String(studentId));
                     if (st) st.password = newPass.trim();
                 }).then(() => alert("Parol o'zgartirildi! 🔑")).catch(()=>{});
             }
         }
 
         function deleteStudent(grade, studentId) {
-            if(confirm("Bu o'quvchini o'chirmoqchimisiz?")) {
-                safeUpdateDB(data => { data.students[grade] = data.students[grade].filter(s => s.id !== studentId); }).catch(()=>{});
+            if(confirm("Bu o'quvchini hamma joydan butkul o'chirmoqchimisiz?")) {
+                safeUpdateDB(data => {
+                    ALL_GROUPS.forEach(g => {
+                        if (Array.isArray(data.students[g])) {
+                            data.students[g] = data.students[g].filter(s => String(s.id) !== String(studentId));
+                        }
+                    });
+                }).then(() => {
+                    alert("O'quvchi barcha bo'limlardan butkul o'chirildi! 🗑️");
+                }).catch(()=>{});
             }
         }
 
         function renderAdminStudentsList() {
             const list = document.getElementById('admin-students-list'); list.innerHTML = '';
-            ALL_GRADES.forEach(grade => {
+            ALL_GROUPS.forEach(grade => {
                 (platformData.students[grade] || []).forEach(s => {
                     const stat = s.isBlocked ? "Qulflangan" : "Faol";
                     const cls = s.isBlocked ? "status-blocked" : "status-active";
                     list.innerHTML += `
                         <li>
-                            <div class="li-header"><strong>${s.name} (${grade}-sinf)</strong><span class="student-status ${cls}" onclick="toggleStudentStatus('${grade}', ${s.id})">${stat}</span></div>
+                            <div class="li-header"><strong>${s.name} (${getGroupName(grade)})</strong><span class="student-status ${cls}" onclick="toggleStudentStatus('${grade}', '${s.id}')">${stat}</span></div>
                             <div class="li-actions">
                                 <span style="font-size:13px; color:var(--text-muted);">Parol: ${s.password} | 🪙 ${s.coins || 0}</span>
-                                <button class="gift-btn" style="width:auto; padding:5px 10px; font-size:12px;" onclick="changeStudentPassword('${grade}', ${s.id})">🔑 Parol</button>
-                                <button class="danger-btn" onclick="deleteStudent('${grade}', ${s.id})">O'chirish</button>
+                                <button class="gift-btn" style="width:auto; padding:5px 10px; font-size:12px;" onclick="changeStudentPassword('${grade}', '${s.id}')">🔑 Parol</button>
+                                <button class="danger-btn" onclick="deleteStudent('${grade}', '${s.id}')">O'chirish</button>
                             </div>
                         </li>`;
                 });
@@ -1301,18 +1380,18 @@
         }
 
         function toggleStudentStatus(g, sid) {
-            safeUpdateDB(data => { const s = data.students[g].find(x => x.id === sid); if(s) s.isBlocked = !s.isBlocked; }).catch(()=>{});
+            safeUpdateDB(data => { const s = data.students[g].find(x => String(x.id) === String(sid)); if(s) s.isBlocked = !s.isBlocked; }).catch(()=>{});
         }
 
         // --- TUG'ILGAN KUN SO'ROVLARI ---
         function renderBdayRequests() {
             const list = document.getElementById('bday-requests-list'); list.innerHTML = '';
             let found = false;
-            ALL_GRADES.forEach(g => {
+            ALL_GROUPS.forEach(g => {
                 (platformData.students[g] || []).forEach(s => {
                     if (s.pendingBirthday) {
                         found = true;
-                        list.innerHTML += `<li><div class="li-header"><strong>${s.name} (${g}-sinf)</strong><span style="color:#db2777; font-weight:900;">🎂 ${formatDateUZ(s.pendingBirthday)}</span></div><div class="li-actions"><button class="feature-btn" style="width:auto; padding:6px 12px; font-size:13px;" onclick="approveBirthday('${g}', ${s.id}, true)">✅ Tasdiqlash</button><button class="danger-btn" onclick="approveBirthday('${g}', ${s.id}, false)">❌ Rad etish</button></div></li>`;
+                        list.innerHTML += `<li><div class="li-header"><strong>${s.name} (${getGroupName(g)})</strong><span style="color:#db2777; font-weight:900;">🎂 ${formatDateUZ(s.pendingBirthday)}</span></div><div class="li-actions"><button class="feature-btn" style="width:auto; padding:6px 12px; font-size:13px;" onclick="approveBirthday('${g}', '${s.id}', true)">✅ Tasdiqlash</button><button class="danger-btn" onclick="approveBirthday('${g}', '${s.id}', false)">❌ Rad etish</button></div></li>`;
                     }
                 });
             });
@@ -1321,7 +1400,7 @@
 
         function approveBirthday(g, sid, ok) {
             safeUpdateDB(data => {
-                const s = data.students[g].find(x => x.id === sid);
+                const s = data.students[g].find(x => String(x.id) === String(sid));
                 if (!s) return;
                 if (ok) { s.birthday = s.pendingBirthday; s.birthdayConfirmed = true; s.pendingBirthday = ""; }
                 else s.pendingBirthday = "";
@@ -1372,11 +1451,11 @@
 
         function renderHwTargets() {
             const d = document.getElementById('hw-targets-display'); d.innerHTML = '';
-            uploadHwTargets.forEach((t, i) => d.innerHTML += `<div class="target-tag">${t.grade}-sinf: ${formatLessonLabel(t.lesson)} <span onclick="uploadHwTargets.splice(${i},1);renderHwTargets()">✕</span></div>`);
+            uploadHwTargets.forEach((t, i) => d.innerHTML += `<div class="target-tag">${getGroupName(t.grade)}: ${formatLessonLabel(t.lesson)} <span onclick="uploadHwTargets.splice(${i},1);renderHwTargets()">✕</span></div>`);
         }
         function addHwTarget() {
             const g = document.getElementById('hw-target-grade').value, l = document.getElementById('hw-target-lesson').value;
-            if(!g || l === "") return alert("Sinf, oy va darsni tanlang!");
+            if(!g || l === "") return alert("Guruh, oy va darsni tanlang!");
             if(!uploadHwTargets.find(t => t.grade === g && String(t.lesson) === String(l))) { uploadHwTargets.push({grade: g, lesson: parseInt(l)}); renderHwTargets(); }
         }
 
@@ -1412,11 +1491,11 @@
 
         function renderVidTargets() {
             const d = document.getElementById('vid-targets-display'); d.innerHTML = '';
-            uploadVidTargets.forEach((t, i) => d.innerHTML += `<div class="target-tag">${t.grade}-sinf: ${formatLessonLabel(t.lesson)} <span onclick="uploadVidTargets.splice(${i},1);renderVidTargets()">✕</span></div>`);
+            uploadVidTargets.forEach((t, i) => d.innerHTML += `<div class="target-tag">${getGroupName(t.grade)}: ${formatLessonLabel(t.lesson)} <span onclick="uploadVidTargets.splice(${i},1);renderVidTargets()">✕</span></div>`);
         }
         function addVidTarget() {
             const g = document.getElementById('vid-target-grade').value, l = document.getElementById('vid-target-lesson').value;
-            if(!g || l === "") return alert("Sinf, oy va darsni tanlang!");
+            if(!g || l === "") return alert("Guruh, oy va darsni tanlang!");
             if(!uploadVidTargets.find(t => t.grade === g && String(t.lesson) === String(l))) { uploadVidTargets.push({grade: g, lesson: parseInt(l)}); renderVidTargets(); }
         }
         function uploadVideo() {
@@ -1439,7 +1518,7 @@
             const sel = document.getElementById('coin-student-select');
             sel.innerHTML = "<option value=''>Tanlang...</option>";
             if (g) {
-                sel.innerHTML += `<option value="ALL">👥 Butun ${g}-sinf (Hammaga)</option>`;
+                sel.innerHTML += `<option value="ALL">👥 Butun ${getGroupName(g)} (Hammaga)</option>`;
                 (platformData.students[g] || []).forEach(s => sel.innerHTML += `<option value="${s.id}">${s.name}</option>`);
             }
         }
@@ -1452,43 +1531,54 @@
             if(!g || !sid || !amt) return alert("Barcha maydonlarni to'ldiring!");
 
             safeUpdateDB(data => {
-                const targets = sid === 'ALL' ? (data.students[g] || []) : [data.students[g].find(x => x.id == sid)].filter(Boolean);
+                const targets = sid === 'ALL' ? (data.students[g] || []) : [data.students[g].find(x => String(x.id) === String(sid))].filter(Boolean);
                 targets.forEach(s => { s.coins = (s.coins || 0) + (act === 'give' ? amt : -amt); });
             }).then(() => {
-                alert(sid === 'ALL' ? `Butun ${g}-sinfga bajarildi! ✅` : "Coinlar yangilandi! ✅");
+                alert(sid === 'ALL' ? `Butun ${getGroupName(g)}ga bajarildi! ✅` : "Coinlar yangilandi! ✅");
                 document.getElementById('coin-amount').value = "";
             }).catch(()=>{});
         }
 
+        // --- UY VAZIFASI NAZORATI (Faqat hozir mavjud o'quvchilarni ko'rsatadi) ---
         function checkHwStatus() {
             const g = document.getElementById('status-grade-select').value, l = document.getElementById('status-lesson-select').value;
-            if(!g || l === "") return alert("Tanlang!");
+            if(!g || l === "") return alert("Guruh, oy va darsni tanlang!");
             const list = document.getElementById('hw-status-list'); list.innerHTML = '';
-            (platformData.students[g] || []).forEach(s => {
+            const currentStudents = platformData.students[g] || [];
+            if (!currentStudents.length) {
+                list.innerHTML = "<li>Bu guruhda o'quvchilar yo'q.</li>";
+                return;
+            }
+            currentStudents.forEach(s => {
                 const res = s.homeworkResults && s.homeworkResults[l];
                 const txt = res ? `<span style="color:#16a34a; font-weight:800;">✅ Topshirgan (+${res.earnedCoin} 🪙)</span>` : `<span style="color:#dc2626; font-weight:800;">❌ Topshirmagan</span>`;
                 list.innerHTML += `<li><div class="li-header"><span>${s.name}</span>${txt}</div></li>`;
             });
         }
 
-        function openAdminLeaderboard() {
+        function renderAdminLeaderboardList() {
             const list = document.getElementById('admin-leaderboard-list'); list.innerHTML = '';
             let all = [];
-            ALL_GRADES.forEach(g => (platformData.students[g] || []).forEach(s => all.push({ id: s.id, name: s.name, coins: s.coins || 0, grade: g })));
+            ALL_GROUPS.forEach(g => (platformData.students[g] || []).forEach(s => all.push({ id: s.id, name: s.name, coins: s.coins || 0, grade: g })));
             all.sort((a,b) => b.coins - a.coins);
             all.forEach((s, i) => {
                 const m = i===0?"🥇":i===1?"🥈":i===2?"🥉":`${i+1}.`;
                 const li = document.createElement('li'); li.style.cursor = 'pointer';
                 li.onclick = () => showStudentInfoModal(s.grade, s.id);
-                li.innerHTML = `<div class="li-header"><span><strong>${m} ${s.name}</strong> <small>(${s.grade}-s)</small></span><span class="coin-text">${s.coins} 🪙 ❯</span></div>`;
+                li.innerHTML = `<div class="li-header"><span><strong>${m} ${s.name}</strong> <small>(${getGroupName(s.grade)})</small></span><span class="coin-text">${s.coins} 🪙 ❯</span></div>`;
                 list.appendChild(li);
             });
-            closeAdminSection(); switchToView('admin-leaderboard-panel');
+        }
+
+        function openAdminLeaderboard() {
+            renderAdminLeaderboardList();
+            closeAdminSection();
+            switchToView('admin-leaderboard-panel');
         }
 
         function showStudentInfoModal(g, sid) {
-            const s = platformData.students[g]?.find(x => x.id === sid); if (!s) return;
-            document.getElementById('modal-student-name').innerText = `👦 ${s.name} (${g}-sinf) | 🪙 ${s.coins || 0}`;
+            const s = platformData.students[g]?.find(x => String(x.id) === String(sid)); if (!s) return;
+            document.getElementById('modal-student-name').innerText = `👦 ${s.name} (${getGroupName(g)}) | 🪙 ${s.coins || 0}`;
             const p = s.profileInfo || {};
             document.getElementById('modal-student-info').innerHTML = `
                 🎂 Tug'ilgan kun: <strong>${formatDateUZ(s.birthday)}</strong> ${s.birthdayConfirmed?'✅':''}<br>
@@ -1504,6 +1594,7 @@
         // --- O'QUVCHI KIRISH VA TO'LOV TEKSHIRUVI ---
         function openStudentLogin(grade) {
             currentGrade = String(grade);
+            document.getElementById('student-selection-title').innerText = `${getGroupName(grade)} — Ismingizni tanlang`;
             const list = document.getElementById('students-list'); list.innerHTML = '';
             (platformData.students[grade] || []).forEach(s => {
                 const li = document.createElement('li'); li.style.cursor = 'pointer';
@@ -1566,7 +1657,7 @@
             if (toPenalize.length > 0) {
                 let totalDeduct = 0;
                 safeUpdateDB(data => {
-                    const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                    const s = data.students[currentGrade].find(x => String(x.id) === String(currentStudent.id));
                     if (!s) return;
                     if (!s.penalizedHomeworks) s.penalizedHomeworks = {};
                     toPenalize.forEach(item => {
@@ -1584,14 +1675,14 @@
 
         function updateStudentUI() {
             if (!currentStudent) return;
-            document.getElementById('top-grade-label').innerText = `${currentGrade}-sinf`;
+            document.getElementById('top-grade-label').innerText = getGroupName(currentGrade);
             document.getElementById('welcome-msg').innerText = `Salom, ${currentStudent.name}! 👋`;
             document.getElementById('student-coins').innerText = currentStudent.coins || 0;
             document.getElementById('top-points').innerText = currentStudent.points || 0;
             document.getElementById('hub-points-display').innerText = currentStudent.points || 0;
             
             document.getElementById('profile-name').innerText = currentStudent.name;
-            document.getElementById('profile-grade').innerText = `${currentGrade}-sinf o'quvchisi`;
+            document.getElementById('profile-grade').innerText = `${getGroupName(currentGrade)} o'quvchisi`;
             document.getElementById('profile-coins').innerText = currentStudent.coins || 0;
             document.getElementById('profile-points').innerText = currentStudent.points || 0;
 
@@ -1658,7 +1749,7 @@
             const val = document.getElementById('student-bday-input').value;
             if (!val) return alert("Sanani tanlang!");
             safeUpdateDB(data => {
-                const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                const s = data.students[currentGrade].find(x => String(x.id) === String(currentStudent.id));
                 if (s && !s.birthdayConfirmed) s.pendingBirthday = val;
             }).then(() => { closeModalById('prof-bday-modal'); showRewardCelebration("Yuborildi!", formatDateUZ(val), "Ustoz tasdiqlagach profilga qo'yiladi!", "🎂", false); }).catch(()=>{});
         }
@@ -1669,7 +1760,7 @@
             if (getDaysUntilBirthday(currentStudent.birthday) === 0 && currentStudent.lastBirthdayBonusYear !== curYear) {
                 showRewardCelebration("🎂 Tug'ilgan Kuningiz Bilan!", "+30 🪙 Coin", "Ustozdan 30 $ (30 Coin) tug'ilgan kun sovg'asi!", "30", true);
                 safeUpdateDB(data => {
-                    const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                    const s = data.students[currentGrade].find(x => String(x.id) === String(currentStudent.id));
                     if (s && s.lastBirthdayBonusYear !== curYear) { s.coins = (s.coins || 0) + 30; s.lastBirthdayBonusYear = curYear; }
                 }).catch(()=>{});
             }
@@ -1684,7 +1775,7 @@
                 fatherName: document.getElementById('prof-father').value.trim(),
                 motherName: document.getElementById('prof-mother').value.trim()
             };
-            safeUpdateDB(data => { const s = data.students[currentGrade].find(x => x.id === currentStudent.id); if (s) s.profileInfo = info; })
+            safeUpdateDB(data => { const s = data.students[currentGrade].find(x => String(x.id) === String(currentStudent.id)); if (s) s.profileInfo = info; })
             .then(() => { closeModalById('prof-info-modal'); showRewardCelebration("Saqlandi!", "✅ Profil", "Ma'lumotlaringiz saqlandi.", "📋", false); }).catch(()=>{});
         }
 
@@ -1711,11 +1802,11 @@
         function openStudentLeaderboardModal() {
             const list = document.getElementById('leaderboard-list'); list.innerHTML = '';
             let all = [];
-            ALL_GRADES.forEach(g => (platformData.students[g] || []).forEach(s => all.push({ name: s.name, coins: s.coins || 0, grade: g })));
+            ALL_GROUPS.forEach(g => (platformData.students[g] || []).forEach(s => all.push({ name: s.name, coins: s.coins || 0, grade: g })));
             all.sort((a,b) => b.coins - a.coins);
             all.forEach((s, i) => {
                 const m = i===0?"🥇":i===1?"🥈":i===2?"🥉":`${i+1}.`;
-                list.innerHTML += `<li><div class="li-header"><span><strong>${m} ${s.name}</strong> <small>(${s.grade}-s)</small></span><span class="coin-text">${s.coins} 🪙</span></div></li>`;
+                list.innerHTML += `<li><div class="li-header"><span><strong>${m} ${s.name}</strong> <small>(${getGroupName(s.grade)})</small></span><span class="coin-text">${s.coins} 🪙</span></div></li>`;
             });
             openModalById('student-leaderboard-modal');
         }
@@ -1811,7 +1902,7 @@
             resHtml = `<h3>${tot} tadan ${corr} ta to'g'ri!</h3>` + resHtml;
 
             safeUpdateDB(data => {
-                const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                const s = data.students[currentGrade].find(x => String(x.id) === String(currentStudent.id));
                 if (s) {
                     if (!s.homeworkResults) s.homeworkResults = {};
                     s.homeworkResults[activeLessonIndex] = { html: resHtml, earnedCoin: coin };
@@ -1878,7 +1969,7 @@
 
             if (!currentStudent.watchedVideos?.[idx]?.opened) {
                 safeUpdateDB(data => {
-                    const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                    const s = data.students[currentGrade].find(x => String(x.id) === String(currentStudent.id));
                     if (s) {
                         if (!s.watchedVideos) s.watchedVideos = {};
                         if (!s.watchedVideos[idx]) s.watchedVideos[idx] = {};
@@ -1901,7 +1992,7 @@
             if (currentStudent.watchedVideos?.[idx]?.finished) return;
             showRewardCelebration("Video dars tugadi!", "+1 🪙 Coin", "Videoni oxirigacha tomosha qilganingiz uchun +1 Coin berildi!", "1", true);
             safeUpdateDB(data => {
-                const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                const s = data.students[currentGrade].find(x => String(x.id) === String(currentStudent.id));
                 if (s) {
                     if (!s.watchedVideos) s.watchedVideos = {};
                     if (!s.watchedVideos[idx]) s.watchedVideos[idx] = { opened: true };
@@ -1944,7 +2035,7 @@
             const c = Math.floor(pts / 100), spent = c * 100;
             showRewardCelebration("Ballar Coinga aylandi!", `+${c} 🪙 Coin`, `${spent} ball evaziga +${c} Coin oldingiz!`, `${c}`, true);
             safeUpdateDB(data => {
-                const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                const s = data.students[currentGrade].find(x => String(x.id) === String(currentStudent.id));
                 if (s && (s.points || 0) >= spent) { s.points -= spent; s.coins = (s.coins || 0) + c; }
             }).catch(()=>{});
         }
@@ -1977,7 +2068,7 @@
         }
 
         function generateEasyGradeQuestion(grade) {
-            let qText = "", ans = 0, isDec = false, isWP = false;
+            let qText = "", ans = 0, isWP = false;
             const g = String(grade);
             if (g === "2") {
                 const t = rand(1,4);
@@ -1985,26 +2076,15 @@
                 else if (t===2) { let a=rand(18,50), b=rand(5,16); qText=`${a} - ${b} = ?`; ans=a-b; }
                 else if (t===3) { let a=rand(2,5), b=rand(2,6); qText=`${a} × ${b} = ?`; ans=a*b; }
                 else { isWP=true; let a=rand(6,15), b=rand(4,12); qText=`🍎 Savatda ${a} ta qizil va ${b} ta yashil olma bor. Jami nechta?`; ans=a+b; }
-            } else if (g === "3") {
-                const t = rand(1,4);
-                if (t===1) { let a=rand(15,55), b=rand(10,35); qText=`${a} + ${b} = ?`; ans=a+b; }
-                else if (t===2) { let a=rand(35,85), b=rand(10,30); qText=`${a} - ${b} = ?`; ans=a-b; }
-                else if (t===3) { let a=rand(2,8), b=rand(2,8); qText=`${a} × ${b} = ?`; ans=a*b; }
-                else { isWP=true; let a=rand(4,9), b=rand(3,7); qText=`📚 Har bir javonda ${a} tadan kitob bor. ${b} ta javonda jami nechta?`; ans=a*b; }
-            } else if (g === "4") {
+            } else {
                 const t = rand(1,4);
                 if (t===1) { let a=rand(10,20), b=rand(2,5); qText=`${a} × ${b} = ?`; ans=a*b; }
                 else if (t===2) { let b=rand(3,6), q=rand(8,16); qText=`${b*q} ÷ ${b} = ?`; ans=q; }
                 else if (t===3) { let x=rand(10,35), a=rand(10,40); qText=`x + ${a} = ${x+a}\nx = ?`; ans=x; }
                 else { isWP=true; let v=rand(40,70), tm=rand(2,4); qText=`🚗 Mashina soatiga ${v} km tezlikda ${tm} soat yurdi. Necha km bosdi?`; ans=v*tm; }
-            } else {
-                const t = rand(1,3);
-                if (t===1) { isDec=true; let a=rand(10,45)/10, b=rand(5,25)/10; qText=`${a} + ${b} = ?`; ans=Number((a+b).toFixed(1)); }
-                else if (t===2) { let base=rand(2,10)*10; qText=`${base} ning 50% i nechaga teng?`; ans=base/2; }
-                else { let d=rand(5,12), n1=rand(1,d-2), n2=rand(1,d-n1); qText=`${n1}/${d} + ${n2}/${d} = ?/${d}\n(Suratni toping)`; ans=n1+n2; }
             }
             let opts = new Set([ans]);
-            while (opts.size < 4) { let df=rand(1,6)*(Math.random()<0.5?1:-1); let c=isDec?Number((ans+df/10).toFixed(1)):ans+df; if(c>=0 && c!==ans) opts.add(c); }
+            while (opts.size < 4) { let df=rand(1,6)*(Math.random()<0.5?1:-1); let c=ans+df; if(c>=0 && c!==ans) opts.add(c); }
             return { question: qText, answer: ans, timeLimit: isWP?35:25, options: Array.from(opts).sort(()=>Math.random()-0.5) };
         }
 
@@ -2031,15 +2111,14 @@
 
         function makeSimpleExpr(g) {
             if (String(g)==="2") { let a=rand(4,20), b=rand(3,15); return {text:`${a} + ${b}`, val:a+b}; }
-            if (String(g)==="3") { let a=rand(10,35), b=rand(5,25); return {text:`${a} + ${b}`, val:a+b}; }
-            if (String(g)==="4") { let a=rand(10,20), b=rand(2,5); return {text:`${a} × ${b}`, val:a*b}; }
-            let a=rand(10,35)/10, b=rand(10,25)/10; return {text:`${a} + ${b}`, val:Number((a+b).toFixed(1))};
+            if (Math.random() < 0.5) { let a=rand(10,20), b=rand(2,5); return {text:`${a} × ${b}`, val:a*b}; }
+            let a=rand(35,80), b=rand(10,30); return {text:`${a} - ${b}`, val:a-b};
         }
 
         function nextGame2Question() {
             if (!isGameActive) return; gameTimer = 25; document.getElementById('game2-timer').innerText = gameTimer;
             let l = makeSimpleExpr(currentGrade), r = makeSimpleExpr(currentGrade);
-            if (Math.random() < 0.25) { let d = rand(2,8); r = {text:`${Number((l.val+d).toFixed(1))} - ${d}`, val:l.val}; }
+            if (Math.random() < 0.25) { let d = rand(2,8); r = {text:`${l.val+d} - ${d}`, val:l.val}; }
             document.getElementById('comp-left').innerText = l.text; document.getElementById('comp-right').innerText = r.text;
             currentAnswer = l.val > r.val ? '>' : (l.val < r.val ? '<' : '=');
             clearInterval(gameInterval);
@@ -2082,7 +2161,7 @@
             localStorage.setItem(`lastGame${activeGameType}_${currentStudent.id}`, now.toString());
             showRewardCelebration(gameScore>=100?"🏆 100 Ballga Yetdingiz!":"O'yin tugadi! 🎮", `+${gameScore} 🎯 Ball`, reason, gameScore>=100?"100":"🎯", gameScore>=20);
             safeUpdateDB(data => {
-                const s = data.students[currentGrade].find(x => x.id === currentStudent.id);
+                const s = data.students[currentGrade].find(x => String(x.id) === String(currentStudent.id));
                 if (s) {
                     s.points = (s.points || 0) + gameScore;
                     if (activeGameType===1) s.lastGamePlayed = now;
