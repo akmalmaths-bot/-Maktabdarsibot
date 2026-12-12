@@ -850,7 +850,6 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
-        // Ichki kalitlar: "4" = I-Guruh (eski 4 va 5-sinflar, 4-sinf darslari saqlanadi), "2" = II-Guruh (eski 2-sinf)
         const ALL_GROUPS = ["4", "2"];
         function getGroupName(g) { return String(g) === "4" ? "I-Guruh" : "II-Guruh"; }
 
@@ -1019,7 +1018,6 @@
         }
 
         // --- AVTOMATIK MIGRATSIYA VA NORMALIZATSIYA ---
-        // 5-sinf o'quvchilarini I-Guruh ("4") ga qo'shadi, 3 va 5-sinf bo'limlari hamda 5-sinf eski darslarini o'chiradi
         function normalizeGroupsAndClean(data) {
             let changed = false;
             if (!data.students) { data.students = {}; changed = true; }
@@ -1031,7 +1029,6 @@
             if (!Array.isArray(data.students["4"])) { data.students["4"] = []; changed = true; }
             if (!Array.isArray(data.students["2"])) { data.students["2"] = []; changed = true; }
 
-            // 5-sinf o'quvchilarini I-Guruh ("4") ga birlashtirish
             if (Array.isArray(data.students["5"]) && data.students["5"].length > 0) {
                 data.students["5"].forEach(st => {
                     if (!data.students["4"].some(x => String(x.id) === String(st.id))) {
@@ -1041,14 +1038,12 @@
                 changed = true;
             }
 
-            // 3-sinf va 5-sinf kalitlarini (o'quvchilar, uy ishilari, videolar) butkul o'chirish
             ["3", "5"].forEach(oldKey => {
                 if (data.students.hasOwnProperty(oldKey)) { delete data.students[oldKey]; changed = true; }
                 if (data.homeworks.hasOwnProperty(oldKey)) { delete data.homeworks[oldKey]; changed = true; }
                 if (data.videos.hasOwnProperty(oldKey)) { delete data.videos[oldKey]; changed = true; }
             });
 
-            // Bildirishnomalarni moslash
             if (Array.isArray(data.notifications)) {
                 const origLen = data.notifications.length;
                 data.notifications = data.notifications
@@ -1092,7 +1087,6 @@
             }).then(() => alert("Baza muvaffaqiyatli tozalandi va optimallashtirildi! ⚡")).catch(()=>{});
         }
 
-        // Barcha admin ko'rinishlarini bir vaqtda yangilash (o'quvchi qo'shilganda/o'chirilganda hamma joyda darhol yangilanishi uchun)
         function refreshAllAdminViews() {
             updateAdminBadges();
             if (document.getElementById('students-management').style.display === 'block') renderAdminStudentsList();
@@ -1132,7 +1126,6 @@
                     platformData = raw;
                     localStorage.setItem('cachedPlatformData', JSON.stringify(platformData));
 
-                    // Agar 3-sinf yoki 5-sinf hali bazada bo'lsa, bir marta avtomatik yangilab saqlab qo'yamiz
                     if (needsMigration) {
                         const clean = JSON.parse(JSON.stringify(platformData));
                         docRef.set(clean).catch(()=>{});
@@ -1539,7 +1532,7 @@
             }).catch(()=>{});
         }
 
-        // --- UY VAZIFASI NAZORATI (Faqat hozir mavjud o'quvchilarni ko'rsatadi) ---
+        // --- UY VAZIFASI NAZORATI ---
         function checkHwStatus() {
             const g = document.getElementById('status-grade-select').value, l = document.getElementById('status-lesson-select').value;
             if(!g || l === "") return alert("Guruh, oy va darsni tanlang!");
@@ -1896,10 +1889,10 @@
                 else resHtml += `<div class="hw-result-item hw-incorrect">❌ <strong>${i*1+1}-savol:</strong> ${inp.value || "Bo'sh"} (To'g'ri: ${hw.questions[i].answer})</div>`;
             });
 
-            const pct = (corr / tot) * 100;
-            const coin = isLate ? 0 : (pct === 100 ? 2 : (pct >= 30 ? 1 : 0));
+            // Har bir to'g'ri javob uchun 1 coin (muddat o'tgan bo'lsa 0 coin)
+            const coin = isLate ? 0 : corr;
             if (coin > 0) showRewardCelebration("Vazifa bajarildi!", `+${coin} 🪙 Coin`, `${tot} tadan ${corr} ta to'g'ri!`, `${coin}`, true);
-            resHtml = `<h3>${tot} tadan ${corr} ta to'g'ri!</h3>` + resHtml;
+            resHtml = `<h3>${tot} tadan ${corr} ta to'g'ri! (+${coin} 🪙 Coin)</h3>` + resHtml;
 
             safeUpdateDB(data => {
                 const s = data.students[currentGrade].find(x => String(x.id) === String(currentStudent.id));
